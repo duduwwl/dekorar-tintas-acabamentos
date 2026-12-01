@@ -962,5 +962,5 @@
 .reader-sources .upload { margin: 0; }
 /* Logo real do condominio Verdant */
 /* Verdant e Taboca sao fotos quadradas, nao wordmarks: entram maiores e recortadas */
-.logo-img-verdant, .logo-img-taboca { height: 96px; width: 96px; border-radius: 14px; object-fit: cover; image-rendering: auto; }
-@media (max-width: 600px) { .logo-img-verdant, .logo-img-taboca { height: 76px; width: 76px; } }
+.logo-img-verdant, .logo-img-taboca { height: 112px; width: 112px; border-radius: 14px; object-fit: cover; }
+@media (max-width: 600px) { .logo-img-verdant, .logo-img-taboca { height: 88px; width: 88px; } }
