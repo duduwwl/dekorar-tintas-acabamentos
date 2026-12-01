@@ -936,11 +936,6 @@
 .dk-promo-pack { flex: 1 1 8ch; font-weight: 660; white-space: nowrap; }
 .dk-promo-old { color: var(--ink-2); text-decoration: line-through; }
 .dk-promo-new { font-size: clamp(1.4rem, 2.1vw, 1.85rem); font-weight: 800; letter-spacing: -.025em; color: #b13e12; }
-/* Chamada de compra da Tinta Emborrachada: faixa escura sobre o laranja da seção */
-.dk-shout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; padding: clamp(16px, 2vw, 22px); border-radius: 16px; background: var(--ink, #1e1e1d); color: #fff; }
-.dk-shout-txt { margin: 0; font-size: clamp(1.1rem, 1.9vw, 1.45rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
-.dk-shout .btn { flex: none; }
-.dk-shout .btn::after { content: none; }
 
 /* Pedras Naturais: indicação do fundo primer antes da textura */
 .pedras-primer { display: flex; align-items: flex-start; gap: clamp(14px, 1.8vw, 20px); margin: 24px 0 0; padding: clamp(16px, 2vw, 22px); border-radius: 16px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .07); }
