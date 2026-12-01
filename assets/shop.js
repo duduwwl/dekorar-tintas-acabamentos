@@ -10,6 +10,17 @@
   const byId = new Map(PRODUCTS.map(p => [p.id, p]));
   const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const hasPrice = p => Number.isFinite(p.price);
+  const priceHTML = (p, detail = false) => {
+    if (!hasPrice(p)) return '<span class="consult">Sob consulta</span>';
+    const old = Number.isFinite(p.oldPrice) ? `<del>De ${money.format(p.oldPrice)}</del>` : '';
+    const prefix = p.pricePrefix ? `<span class="price-prefix">${esc(p.pricePrefix)}</span>` : '';
+    return `${old}${prefix}<strong>${money.format(p.price)}</strong><small>${detail ? `ou 6x de ${money.format(p.price / 6)} sem juros` : `ou 6x de ${money.format(p.price / 6)}`}</small>`;
+  };
+  const consultUrl = p => `${WA}?text=${encodeURIComponent(`Olá, quero consultar o produto ${p.name}.`)}`;
+  const mediaHTML = (p, cls = 'pcard-placeholder') => p.image
+    ? `<img src="${esc(p.image)}" alt="" loading="lazy" decoding="async" width="400" height="400">`
+    : `<span class="${cls}" aria-label="Imagem em breve">Imagem em breve</span>`;
   const store = {
     get(k, f) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch { return f; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } }
@@ -37,7 +48,8 @@
   const CATS = [...new Set(PRODUCTS.map(p => p.category))];
   const BRANDS = ['Dkorar', 'Coral', 'Suvinil', 'Ceramfix', 'Mactra'].filter(b => PRODUCTS.some(p => p.brand === b))
     .concat([...new Set(PRODUCTS.map(p => p.brand))].filter(b => !['Dkorar', 'Coral', 'Suvinil', 'Ceramfix', 'Mactra'].includes(b)));
-  const maxPrice = Math.ceil(Math.max(...PRODUCTS.map(p => p.price)) / 10) * 10;
+  const priced = PRODUCTS.filter(hasPrice);
+  const maxPrice = Math.ceil(Math.max(10, ...priced.map(p => p.price)) / 10) * 10;
   const params = new URLSearchParams(location.search);
   const state = { q: params.get('busca')?.trim() || '', cat: 'all', brands: new Set(), max: maxPrice, sort: 'relevance' };
 
@@ -81,21 +93,21 @@
     const q = norm(state.q.trim());
     let list = PRODUCTS.filter(p => (state.cat === 'all' || p.category === state.cat)
       && (!state.brands.size || state.brands.has(p.brand))
-      && p.price <= state.max
+      && (!hasPrice(p) || p.price <= state.max)
       && (!q || norm(`${p.id} ${p.name} ${p.brand} ${p.category} ${p.description} ${p.indication}`).includes(q)));
-    if (state.sort === 'price-asc') list.sort((a, b) => a.price - b.price);
-    if (state.sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+    if (state.sort === 'price-asc') list.sort((a, b) => (hasPrice(a) ? a.price : Infinity) - (hasPrice(b) ? b.price : Infinity));
+    if (state.sort === 'price-desc') list.sort((a, b) => (hasPrice(b) ? b.price : -Infinity) - (hasPrice(a) ? a.price : -Infinity));
     if (state.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
     countEl.textContent = list.length === 1 ? '1 produto' : `${list.length} produtos`;
     emptyEl.hidden = list.length > 0;
     grid.innerHTML = list.map((p, i) => `<li class="pcard" style="--i:${reduce ? 0 : Math.min(i, 12)}">
-      <button class="pcard-media" type="button" data-open="${esc(p.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(p.image)}" alt="" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async" width="400" height="400"></button>
+      <button class="pcard-media" type="button" data-open="${esc(p.id)}" tabindex="-1" aria-hidden="true">${mediaHTML(p)}</button>
       <div class="pcard-body">
         <p class="pcard-meta"><span class="b" translate="no">${esc(p.brand)}</span><span class="c">${esc(p.category)}</span></p>
         <h3><button type="button" data-open="${esc(p.id)}">${esc(p.name)}</button></h3>
         <p>${esc(p.description)}</p>
-        <div class="pcard-foot"><p class="price">${money.format(p.price)}<small>ou 6x de ${money.format(p.price / 6)}</small></p>
-          <button class="add-cart${cart[p.id] ? ' is-added' : ''}" type="button" data-add="${esc(p.id)}">${cart[p.id] ? 'No carrinho' : 'Adicionar'}</button></div>
+        <div class="pcard-foot"><p class="price${hasPrice(p) ? '' : ' is-consult'}">${priceHTML(p)}</p>
+          ${hasPrice(p) ? (p.colors?.length ? `<button class="add-cart" type="button" data-open="${esc(p.id)}">Escolher cor</button>` : `<button class="add-cart${cart[p.id] ? ' is-added' : ''}" type="button" data-add="${esc(p.id)}">${cart[p.id] ? 'No carrinho' : 'Adicionar'}</button>`) : `<a class="add-cart consult-link" href="${consultUrl(p)}" target="_blank" rel="noopener">Consultar</a>`}</div>
       </div></li>`).join('');
   };
   }
@@ -120,6 +132,7 @@
     renderCart();
   };
   const add = (id, qty = 1) => {
+    const base = byId.get(parseKey(id).id); if (!base || !hasPrice(base)) return;
     cart[id] = Math.min(99, (cart[id] || 0) + qty); saveCart();
     $$(`[data-add="${id}"]`).forEach(b => { b.classList.add('is-added'); b.textContent = 'No carrinho'; });
     const { id: baseId, color } = parseKey(id);
@@ -155,15 +168,22 @@
   const pd = $('[data-product]'); let pdId = null, pdQty = 1;
   function openProduct(id) {
     const p = byId.get(id); if (!p) return; pdId = id; pdQty = 1;
-    const img = $('[data-pd-img]', pd); img.src = p.image; img.alt = p.name;
+    const img = $('[data-pd-img]', pd), placeholder = $('[data-pd-placeholder]', pd);
+    img.hidden = !p.image; placeholder.hidden = !!p.image;
+    if (p.image) { img.src = p.image; img.alt = p.name; }
     $('[data-pd-brand]', pd).textContent = p.brand;
     $('[data-pd-name]', pd).textContent = p.name;
-    $('[data-pd-price]', pd).innerHTML = `${money.format(p.price)}<small>ou 6x de ${money.format(p.price / 6)} sem juros · preço demonstrativo</small>`;
+    $('[data-pd-price]', pd).innerHTML = priceHTML(p, true);
     $('[data-pd-desc]', pd).textContent = p.description;
     $('[data-pd-cat]', pd).textContent = p.category;
     $('[data-pd-pack]', pd).textContent = p.package || 'Consulte as opções';
     $('[data-pd-use]', pd).textContent = p.indication || '';
+    const colorsRow = $('[data-pd-colors-row]', pd), colors = $('[data-pd-colors]', pd);
+    colorsRow.hidden = !(p.colors && p.colors.length);
+    colors.innerHTML = p.colors?.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') || '';
     $('[data-pd-qty]', pd).textContent = '1';
+    $('[data-pd-add]', pd).hidden = !hasPrice(p); $('[data-pd-stepper]', pd).hidden = !hasPrice(p);
+    const consult = $('[data-pd-consult]', pd); consult.hidden = hasPrice(p); consult.href = consultUrl(p);
     if (!pd.open) pd.showModal();
     pd.scrollTop = 0; // no celular a janela ocupa a tela toda; abre mostrando a foto, não o meio
     history.replaceState(null, '', `?produto=${encodeURIComponent(id)}`);
@@ -171,7 +191,11 @@
   pd.addEventListener('click', e => {
     const q = e.target.closest('[data-pd-q]');
     if (q) { pdQty = Math.max(1, Math.min(99, pdQty + Number(q.dataset.pdQ))); $('[data-pd-qty]', pd).textContent = String(pdQty); }
-    if (e.target.closest('[data-pd-add]')) { add(pdId, pdQty); pd.close(); renderCart(); cartDlg.showModal(); }
+    if (e.target.closest('[data-pd-add]')) {
+      const p = byId.get(pdId), color = p?.colors?.length ? $('[data-pd-colors]', pd).value : '';
+      const key = color ? `${pdId}@C8B89C@${color}` : pdId;
+      add(key, pdQty); pd.close(); renderCart(); cartDlg.showModal();
+    }
   });
   pd.addEventListener('close', () => history.replaceState(null, '', location.pathname));
 

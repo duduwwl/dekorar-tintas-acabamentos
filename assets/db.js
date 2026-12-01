@@ -18,7 +18,7 @@
     if (!r.ok) throw new Error(`products ${r.status}`);
     const rows = await r.json();
     // imagem só do próprio site: uma linha adulterada no banco não carrega arquivo de fora
-    return rows.map(p => ({ ...p, price: Number(p.price) || 0, image: /^assets\/[\w./-]+$/.test(p.image || '') ? p.image : 'assets/img/dkorar-lata-cutout.webp' }));
+    return rows.map(p => ({ ...p, price: p.price == null ? null : Number(p.price), image: /^assets\/[\w./-]+$/.test(p.image || '') ? p.image : null }));
   }
 
   // Grava pedido + itens. Gera o id do pedido no cliente (anon não lê de volta).
@@ -187,18 +187,17 @@
 
   // marcas que saíram da loja: escondidas no site mesmo que ainda estejam ativas no banco
   const REMOVED_BRANDS = ['Anjo', 'Deca', 'Ceusa', 'Lumavi'];
-  // produtos substituídos: "Pedras Naturais Dkorar" virou a linha Pedras Especiais (12 cores)
-  const REMOVED_IDS = ['dkorar-pedras-naturais'];
+  const REMOVED_IDS = [];
 
   function reorderToLocal(dbRows) {
     const local = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
     if (!local.length) return dbRows;
     const byId = new Map(dbRows.map(p => [p.id, p]));
     const ordered = [];
-    // marca e nome seguem o catálogo local (ex.: Mactra deixou de aparecer como Coral)
-    // produtos que só existem no catálogo local (ainda sem linha no banco) entram na posição do catálogo
-    local.forEach(p => { const row = byId.get(p.id); if (row) { ordered.push({ ...row, brand: p.brand, name: p.name }); byId.delete(p.id); } else ordered.push(p); });
-    byId.forEach(row => { if (!REMOVED_IDS.includes(row.id)) ordered.push(row); });  // produtos novos no banco vão para o fim
+    // O catálogo local é a fonte pública de verdade para nome, preço, embalagem e imagem.
+    local.forEach(p => { const row = byId.get(p.id); if (row) { ordered.push({ ...row, ...p }); byId.delete(p.id); } else ordered.push(p); });
+    // Produtos externos novos continuam visíveis, mas nunca recebem preço público automaticamente.
+    byId.forEach(row => { if (!REMOVED_IDS.includes(row.id) && row.brand !== 'Dkorar') ordered.push({ ...row, price: null }); });
     return ordered;
   }
 

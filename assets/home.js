@@ -241,19 +241,20 @@
 
   /* ---------- Produtos: tudo leva para a loja online (produtos.html) ---------- */
   const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const priceText = p => Number.isFinite(p.price) ? money.format(p.price) : 'Sob consulta';
   const shopUrl = id => `produtos.html?produto=${encodeURIComponent(id)}`;
   $$('[data-linha]').forEach(panel => {
     const items = panel.dataset.linha.split(' ').map(id => byId.get(id)).filter(Boolean);
     panel.innerHTML = `<ul class="prod-rows">${items.map(p => `
       <li class="prod-row"><div><strong>${esc(p.name.replace(' Dkorar', ''))}</strong><p>${esc(p.description)}</p></div>
-      <div class="row-side"><span class="row-price">${money.format(p.price)}</span><a class="add" href="${shopUrl(p.id)}">Comprar</a></div></li>`).join('')}</ul>`;
+      <div class="row-side"><span class="row-price">${priceText(p)}</span><a class="add" href="${shopUrl(p.id)}">Ver produto</a></div></li>`).join('')}</ul>`;
   });
   const cardHTML = p => `<li class="card">
       <a class="card-media is-pack" href="${shopUrl(p.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(p.image)}" alt="" loading="lazy" decoding="async"></a>
       <p class="card-brand" translate="no">${esc(p.brand)}</p>
       <h3>${esc(p.name)}</h3>
       <p>${esc(p.description)}</p>
-      <div class="card-actions"><span class="card-price">${money.format(p.price)}</span><a class="add" href="${shopUrl(p.id)}" aria-label="Comprar ${esc(p.name)}">Comprar</a></div>
+      <div class="card-actions"><span class="card-price">${priceText(p)}</span><a class="add" href="${shopUrl(p.id)}" aria-label="Ver ${esc(p.name)}">Ver produto</a></div>
     </li>`;
   $$('[data-step]').forEach(panel => {
     const items = panel.dataset.step.split(' ').map(id => byId.get(id)).filter(Boolean);
@@ -265,8 +266,25 @@
       <span class="feat-media"><img src="${esc(p.image)}" alt="" loading="lazy" decoding="async"></span>
       <span class="feat-brand" translate="no">${esc(p.brand)}</span>
       <h3>${esc(p.name)}</h3>
-      <span class="feat-price">${money.format(p.price)}</span></a></li>`).join('');
+      <span class="feat-price">${priceText(p)}</span></a></li>`).join('');
   });
+
+  /* ---------- Pedras naturais: foto muda conforme a cor selecionada ---------- */
+  const stonePreview = $('[data-stone-preview]');
+  if (stonePreview) {
+    const image = $('[data-stone-image]', stonePreview), name = $('[data-stone-name]', stonePreview), note = $('[data-stone-note]', stonePreview);
+    $('.dk-pedras-cores')?.addEventListener('click', e => {
+      const button = e.target.closest('[data-stone]'); if (!button) return;
+      $$('[data-stone]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      name.textContent = button.dataset.stone;
+      if (button.dataset.image) {
+        image.src = button.dataset.image; image.alt = `Aplicação da cor ${button.dataset.stone} da linha Pedras Naturais Dkorar`;
+        image.hidden = false; stonePreview.classList.remove('is-empty'); note.textContent = 'Foto de aplicação';
+      } else {
+        image.hidden = true; stonePreview.classList.add('is-empty'); note.textContent = 'Imagem em breve';
+      }
+    });
+  }
 
   /* ---------- Ficha de orçamento (WhatsApp) ---------- */
   const form = $('[data-builder]');

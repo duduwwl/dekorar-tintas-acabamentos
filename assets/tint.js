@@ -18,7 +18,7 @@
   })));
   const ALL = FAMILIES.flatMap(f => f.colors.map(c => ({ ...c, family: f.name, familyKey: f.key, brand: f.brand })));
   // produtos que podem ser tingidos: tintas e esmaltes (as tintas Coral/Suvinil primeiro)
-  const BASES = PRODUCTS.filter(p => ['Tintas', 'Esmaltes'].includes(p.category))
+  const BASES = PRODUCTS.filter(p => ['Tintas', 'Esmaltes'].includes(p.category) && Number.isFinite(p.price))
     .sort((a, b) => (a.brand === 'Dkorar' ? 1 : 0) - (b.brand === 'Dkorar' ? 1 : 0));
 
   const root = $('[data-tint]');
