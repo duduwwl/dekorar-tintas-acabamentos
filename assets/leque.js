@@ -10,6 +10,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const WA = 'https://wa.me/5535984336650';
   const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const priceText = p => Number.isFinite(p.price) ? money.format(p.price) : 'Sob consulta';
   const num = new Intl.NumberFormat('pt-BR');
   const STRIP = 8;  // tons por tira, do claro ao escuro, como no leque físico
 
@@ -87,7 +88,7 @@
     $('[data-pick-code]').textContent = picked.code ? `Código ${picked.code}` : 'Cor da cartela Coral';
     const list = products();
     $('[data-pick-products]').innerHTML = list.length
-      ? list.map((p, i) => `<label class="pick-prod"><input type="radio" name="leque-produto" value="${esc(p.name)}"${i === 0 ? ' checked' : ''}><img src="${esc(p.image)}" alt="" loading="lazy" width="56" height="56"><span><strong>${esc(p.name)}</strong><small>${esc(p.package || '')} · ${money.format(p.price)}</small></span></label>`).join('')
+      ? list.map((p, i) => `<label class="pick-prod"><input type="radio" name="leque-produto" value="${esc(p.name)}"${i === 0 ? ' checked' : ''}><img src="${esc(p.image)}" alt="" loading="lazy" width="56" height="56"><span><strong>${esc(p.name)}</strong><small>${esc(p.package || '')} · ${priceText(p)}</small></span></label>`).join('')
       : '<p class="blade-empty">Peça pelo WhatsApp e a equipe indica o produto certo.</p>';
     updateWa();
     if (matchMedia('(max-width: 900px)').matches) card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });

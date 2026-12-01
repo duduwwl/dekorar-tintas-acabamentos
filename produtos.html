@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/home.css?v=21">
-  <link rel="stylesheet" href="assets/shop.css?v=4">
+  <link rel="stylesheet" href="assets/shop.css?v=6">
   <link rel="stylesheet" href="assets/mobile.css?v=1" media="(max-width: 767px)">
   <script>document.documentElement.classList.replace("no-js","js")</script>
 </head>
@@ -56,7 +56,7 @@
         <h1 class="h2">Loja online</h1>
         <p class="lead">Tintas, massas, texturas e impermeabilizantes da Dekorar. Retire em Lavras ou Três Corações, ou receba com a caminhonete da loja.</p>
       </div>
-      <p class="demo-note"><strong>Loja de demonstração.</strong> Os preços e o pagamento são fictícios; a equipe confirma valor, cor e estoque antes de qualquer cobrança.</p>
+      <p class="demo-note"><strong>Catálogo Dkorar.</strong> Produtos de outras marcas aparecem como “Sob consulta”. A equipe confirma cor, estoque e entrega.</p>
     </section>
 
     <div class="shop-layout">
@@ -124,23 +124,24 @@
         <a href="index.html#lojas">Três Corações</a>
       </div>
     </div>
-    <p class="footer-legal">© <span data-year>2026</span> Dekorar Tintas e Acabamentos. Preços demonstrativos, sujeitos a confirmação.</p>
+    <p class="footer-legal">© <span data-year>2026</span> Dekorar Tintas e Acabamentos. Valores e estoque sujeitos a confirmação.</p>
     <p class="footer-staff"><a href="gerencia.html">Área da equipe</a></p>
   </footer>
 
   <!-- Detalhe do produto -->
   <dialog class="sheet product-sheet" data-product aria-labelledby="pd-name">
     <div class="pd">
-      <div class="pd-media"><img data-pd-img src="https://dekorar-site.vercel.app/assets/img/pack-dkorar-balde.webp?v=3" alt="" width="800" height="800"></div>
+      <div class="pd-media"><img data-pd-img src="assets/img/pack-dkorar-balde.webp" alt="" width="800" height="800"><span class="pd-placeholder" data-pd-placeholder hidden>Imagem em breve</span></div>
       <div class="pd-copy">
         <p class="pd-brand" data-pd-brand></p>
         <h2 class="h2" id="pd-name" data-pd-name></h2>
         <p class="pd-price" data-pd-price></p>
         <p data-pd-desc></p>
-        <dl class="pd-specs"><div><dt>Categoria</dt><dd data-pd-cat></dd></div><div><dt>Embalagem</dt><dd data-pd-pack></dd></div><div><dt>Indicação</dt><dd data-pd-use></dd></div></dl>
+        <dl class="pd-specs"><div><dt>Categoria</dt><dd data-pd-cat></dd></div><div><dt>Embalagem</dt><dd data-pd-pack></dd></div><div><dt>Indicação</dt><dd data-pd-use></dd></div><div data-pd-colors-row hidden><dt>Escolha a cor</dt><dd><select class="pd-color-select" data-pd-colors aria-label="Escolha a cor do produto"></select></dd></div></dl>
         <div class="pd-buy">
-          <div class="stepper" role="group" aria-label="Quantidade"><button type="button" data-pd-q="-1" aria-label="Diminuir">−</button><output data-pd-qty>1</output><button type="button" data-pd-q="1" aria-label="Aumentar">+</button></div>
+          <div class="stepper" data-pd-stepper role="group" aria-label="Quantidade"><button type="button" data-pd-q="-1" aria-label="Diminuir">−</button><output data-pd-qty>1</output><button type="button" data-pd-q="1" aria-label="Aumentar">+</button></div>
           <button class="btn btn-orange" type="button" data-pd-add>Adicionar ao carrinho</button>
+          <a class="btn btn-orange" data-pd-consult href="#" target="_blank" rel="noopener" hidden>Consultar pelo WhatsApp</a>
         </div>
       </div>
       <button class="sheet-close" type="button" data-close aria-label="Fechar">Fechar</button>
@@ -279,9 +280,9 @@
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-  <script src="assets/catalog-data.js?v=14" defer></script>
+  <script src="assets/catalog-data.js?v=15" defer></script>
   <script src="assets/nav-search.js?v=1" defer></script>
   <script src="assets/cms.js?v=2" defer></script>
-  <script src="assets/db.js?v=7" data-consumer="assets/shop.js?v=9" defer></script>
+  <script src="assets/db.js?v=8" data-consumer="assets/shop.js?v=11" defer></script>
 </body>
 </html>
