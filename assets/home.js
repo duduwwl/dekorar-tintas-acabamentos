@@ -273,7 +273,7 @@
   const stonePreview = $('[data-stone-preview]');
   if (stonePreview) {
     const image = $('[data-stone-image]', stonePreview), name = $('[data-stone-name]', stonePreview), note = $('[data-stone-note]', stonePreview);
-    $('.dk-pedras-cores')?.addEventListener('click', e => {
+    $('.pedras-cores')?.addEventListener('click', e => {
       const button = e.target.closest('[data-stone]'); if (!button) return;
       $$('[data-stone]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
       name.textContent = button.dataset.stone;
