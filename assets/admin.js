@@ -177,40 +177,165 @@ loginForm?.addEventListener('submit',async event=>{
 });
 document.querySelector('[data-logout]')?.addEventListener('click',()=>{ DB.signOut(); location.reload(); });
 
-/* ---------- Textos e cores do site ---------- */
+/* ---------- Site: textos, fotos e cores de todas as páginas ---------- */
 const siteForm=document.querySelector('[data-site-form]');
 const siteNote=document.querySelector('[data-site-note]');
-const TEXT_KEYS=['capa-titulo','capa-texto','clientes-numero','clientes-frase','entrega-titulo','entrega-texto'];
-const COLOR_KEYS={'cor-laranja':'laranja','cor-escuro':'escuro','cor-fundo':'fundo'};
-const SITE_DEFAULT_COLORS={laranja:'#e8561f',escuro:'#1e1e1d',fundo:'#f2f2f0'};
+const siteCampos=document.querySelector('[data-site-campos]');
+const siteSeletor=document.querySelector('[data-site-pagina]');
+const siteBusca=document.querySelector('[data-site-busca]');
+const siteCores=document.querySelector('[data-site-cores]');
+const CMS=window.DekorarCMS;
+const PAGINAS=[
+  ['index.html','Página inicial'],
+  ['produtos.html','Loja online'],
+  ['tintometrico.html','Tintométrico'],
+  ['leque-de-cores.html','Leque de cores'],
+  ['leitor-de-cor.html','Leitor de cor'],
+  ['orcamento.html','Orçamento']
+];
+const CORES_PADRAO={
+  orange:['#e8561f','Laranja da marca'],
+  'orange-text':['#b13e12','Laranja do texto'],
+  ink:['#1e1e1d','Escuro (texto e blocos)'],
+  'ink-2':['#55534f','Texto secundário'],
+  paper:['#f2f2f0','Fundo claro'],
+  white:['#ffffff','Branco dos cartões'],
+  concrete:['#e2e1dd','Cinza dos fios'],
+  graphite:['#262624','Grafite'],
+  'on-dark':['#f2f2f0','Texto sobre escuro'],
+  'on-dark-2':['#b8b6b1','Texto secundário sobre escuro']
+};
+// chaves antigas do primeiro editor: continuam salvas junto, para o site antigo não quebrar
+const CHAVES_ANTIGAS={laranja:'orange',escuro:'ink',fundo:'paper'};
+let cfgSite={};
+let itensPagina=[];
+let paginaAtual='index.html';
 
-function fillSiteForm(cfg){
-  if(!siteForm) return;
-  const textos=(cfg&&cfg.textos)||{}, cores=(cfg&&cfg.cores)||{};
-  TEXT_KEYS.forEach(k=>{ const el=siteForm.elements[k]; if(el) el.value=textos[k]||''; });
-  Object.entries(COLOR_KEYS).forEach(([campo,chave])=>{ const el=siteForm.elements[campo]; if(el) el.value=cores[chave]||SITE_DEFAULT_COLORS[chave]; });
+function grupoDoItem(doc,chave){
+  const el=CMS?CMS.porCaminho(doc,chave):null;
+  if(!el) return 'Página';
+  const bloco=el.closest('section,header,footer,nav,article,dialog,main');
+  if(!bloco) return 'Página';
+  const titulo=bloco.querySelector('h1,h2,h3');
+  const nome=(titulo&&titulo.textContent.trim())||bloco.getAttribute('aria-label')||bloco.getAttribute('id')||bloco.tagName.toLowerCase();
+  return nome.replace(/\s+/g,' ').slice(0,60);
+}
+
+function valorSalvo(chave){
+  const daPagina=(cfgSite.conteudo||{})[paginaAtual]||{};
+  return daPagina[chave]||'';
+}
+
+function renderCamposSite(){
+  if(!siteCampos) return;
+  const q=(siteBusca?.value||'').trim().toLowerCase();
+  const grupos=new Map();
+  itensPagina.forEach((it,i)=>{
+    const alvo=`${it.valor} ${it.grupo}`.toLowerCase();
+    if(q&&!alvo.includes(q)) return;
+    if(!grupos.has(it.grupo)) grupos.set(it.grupo,[]);
+    grupos.get(it.grupo).push([i,it]);
+  });
+  if(!grupos.size){ siteCampos.innerHTML='<p class="site-note">Nada encontrado com esse texto.</p>'; return; }
+  siteCampos.innerHTML=[...grupos].map(([grupo,lista])=>`
+    <details class="site-grupo"${q?' open':''}>
+      <summary>${escapeHtml(grupo)} <span>${lista.length}</span></summary>
+      <div class="site-grupo-campos">
+        ${lista.map(([i,it])=>it.tipo==='foto'?`
+          <label class="site-campo site-campo-foto">
+            <span>Foto${it.alt?`: ${escapeHtml(it.alt)}`:''}</span>
+            <span class="site-foto-linha">
+              <img src="${escapeHtml(valorSalvo(it.chave)||it.valor)}" alt="" loading="lazy">
+              <input class="field" type="text" data-i="${i}" value="${escapeHtml(valorSalvo(it.chave)||it.valor)}" placeholder="assets/img/arquivo.webp ou https://…">
+            </span>
+          </label>`:`
+          <label class="site-campo">
+            <span>${escapeHtml(it.tag)} · ${escapeHtml(it.valor.slice(0,48))}${it.valor.length>48?'…':''}</span>
+            <textarea class="field" rows="${it.valor.length>90?3:1}" data-i="${i}">${escapeHtml(valorSalvo(it.chave)||it.valor)}</textarea>
+          </label>`).join('')}
+      </div>
+    </details>`).join('');
+}
+
+function renderCoresSite(){
+  if(!siteCores) return;
+  const cores=cfgSite.cores||{};
+  siteCores.innerHTML=Object.entries(CORES_PADRAO).map(([chave,[padrao,rotulo]])=>`
+    <label>${escapeHtml(rotulo)}<input type="color" data-cor="${chave}" value="${escapeHtml(cores[chave]||cores[Object.keys(CHAVES_ANTIGAS).find(k=>CHAVES_ANTIGAS[k]===chave)]||padrao)}"></label>`).join('');
+}
+
+async function carregaPaginaSite(pagina){
+  paginaAtual=pagina;
+  if(!CMS){ if(siteNote) siteNote.textContent='Não consegui carregar o editor de conteúdo.'; return; }
+  if(siteCampos) siteCampos.innerHTML='<p class="site-note">Lendo a página…</p>';
+  try{
+    const r=await fetch(`${pagina}?editor=${Date.now()}`,{cache:'no-store'});
+    const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+    itensPagina=CMS.editaveis(doc).map(it=>({...it,grupo:grupoDoItem(doc,it.chave)}));
+  }catch{
+    itensPagina=[];
+    if(siteCampos) siteCampos.innerHTML='<p class="site-note">Não consegui abrir essa página.</p>';
+    return;
+  }
+  renderCamposSite();
 }
 
 async function loadSiteSettings(){
   if(!siteForm||!DB.getSettings) return;
-  try{ fillSiteForm(await DB.getSettings()); }
-  catch{ if(siteNote) siteNote.textContent='Não consegui ler as configurações do banco. Confira se a tabela site_settings existe.'; }
+  try{ cfgSite=await DB.getSettings()||{}; }
+  catch{ cfgSite={}; if(siteNote) siteNote.textContent='Não consegui ler as configurações do banco. Confira se a tabela site_settings existe.'; }
+  if(siteSeletor&&!siteSeletor.options.length) siteSeletor.innerHTML=PAGINAS.map(([v,r])=>`<option value="${v}">${escapeHtml(r)}</option>`).join('');
+  renderCoresSite();
+  await carregaPaginaSite(siteSeletor?.value||'index.html');
 }
+
+siteSeletor?.addEventListener('change',()=>carregaPaginaSite(siteSeletor.value));
+siteBusca?.addEventListener('input',()=>{ clearTimeout(siteBusca._t); siteBusca._t=setTimeout(renderCamposSite,150); });
+siteCampos?.addEventListener('input',event=>{
+  const campo=event.target.closest('[data-i]'); if(!campo) return;
+  const foto=campo.closest('.site-campo-foto')?.querySelector('img');
+  if(foto) foto.src=campo.value.trim()||'assets/img/favicon-32.png';
+});
 
 siteForm?.addEventListener('submit',async event=>{
   event.preventDefault();
   const btn=siteForm.querySelector('button[type=submit]'); if(btn) btn.disabled=true;
-  const textos={}, cores={};
-  TEXT_KEYS.forEach(k=>{ const v=(siteForm.elements[k]?.value||'').trim(); if(v) textos[k]=v; });
-  Object.entries(COLOR_KEYS).forEach(([campo,chave])=>{ const v=siteForm.elements[campo]?.value||''; if(/^#[0-9a-f]{6}$/i.test(v)) cores[chave]=v; });
-  try{ await DB.saveSettings({textos,cores}); showAdminToast('Site atualizado.'); }
+  const conteudo={...(cfgSite.conteudo||{})};
+  const daPagina={};
+  siteCampos?.querySelectorAll('[data-i]').forEach(campo=>{
+    const it=itensPagina[Number(campo.dataset.i)]; if(!it) return;
+    const v=campo.value.trim();
+    if(v&&v!==it.valor) daPagina[it.chave]=v;
+  });
+  // o que foi editado em outra busca/filtro desta mesma página continua salvo
+  const antigos=(cfgSite.conteudo||{})[paginaAtual]||{};
+  const visiveis=new Set([...(siteCampos?.querySelectorAll('[data-i]')||[])].map(c=>itensPagina[Number(c.dataset.i)]?.chave));
+  Object.entries(antigos).forEach(([k,v])=>{ if(!visiveis.has(k)) daPagina[k]=v; });
+  if(Object.keys(daPagina).length) conteudo[paginaAtual]=daPagina; else delete conteudo[paginaAtual];
+
+  const cores={};
+  siteCores?.querySelectorAll('[data-cor]').forEach(input=>{
+    const v=input.value||'';
+    if(/^#[0-9a-f]{6}$/i.test(v)&&v.toLowerCase()!==(CORES_PADRAO[input.dataset.cor][0]||'').toLowerCase()) cores[input.dataset.cor]=v;
+  });
+  Object.entries(CHAVES_ANTIGAS).forEach(([antiga,nova])=>{ if(cores[nova]) cores[antiga]=cores[nova]; });
+
+  const textos=cfgSite.textos||{};
+  const novo={textos,cores,conteudo};
+  try{ await DB.saveSettings(novo); cfgSite=novo; showAdminToast('Site atualizado.'); }
   catch{ showAdminToast('Não consegui salvar. Confira a tabela site_settings.'); }
   finally{ if(btn) btn.disabled=false; }
 });
 
 document.querySelector('[data-site-reset]')?.addEventListener('click',async()=>{
+  if(!confirm('Voltar todos os textos, fotos e cores ao padrão do site?')) return;
   const btn=siteForm?.querySelector('button[type=submit]'); if(btn) btn.disabled=true;
-  try{ await DB.saveSettings({textos:{},cores:{}}); fillSiteForm({}); showAdminToast('Site de volta ao padrão.'); }
+  try{
+    await DB.saveSettings({textos:{},cores:{},conteudo:{}});
+    cfgSite={textos:{},cores:{},conteudo:{}};
+    renderCoresSite(); renderCamposSite();
+    showAdminToast('Site de volta ao padrão.');
+  }
   catch{ showAdminToast('Não consegui salvar. Confira a tabela site_settings.'); }
   finally{ if(btn) btn.disabled=false; }
 });

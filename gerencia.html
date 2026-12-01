@@ -81,22 +81,16 @@
         </section>
 
         <section class="admin-view" data-admin-view="site" aria-labelledby="site-title">
-          <div class="view-heading"><div><span>Conteúdo</span><h2 id="site-title">Textos e cores do site</h2><p>O que você salvar aqui aparece na página inicial para todo mundo.</p></div></div>
+          <div class="view-heading"><div><span>Conteúdo</span><h2 id="site-title">Textos, fotos e cores do site</h2><p>Escolha a página, edite o que quiser e salve. Vale para todas as seções de todas as páginas.</p></div></div>
           <form class="site-form" data-site-form>
-            <div class="site-grid">
-              <label>Título da capa<textarea class="field" name="capa-titulo" rows="2" maxlength="120"></textarea></label>
-              <label>Texto da capa<textarea class="field" name="capa-texto" rows="4" maxlength="400"></textarea></label>
-              <label>Número de clientes<input class="field" name="clientes-numero" maxlength="20"></label>
-              <label>Frase dos clientes<input class="field" name="clientes-frase" maxlength="120"></label>
-              <label>Título das entregas<textarea class="field" name="entrega-titulo" rows="2" maxlength="120"></textarea></label>
-              <label>Texto das entregas<textarea class="field" name="entrega-texto" rows="4" maxlength="400"></textarea></label>
+            <div class="site-toolbar">
+              <label>Página<select class="field" data-site-pagina></select></label>
+              <label>Procurar no conteúdo<input class="field" type="search" data-site-busca placeholder="Digite parte do texto…" autocomplete="off"></label>
             </div>
-            <div class="site-colors">
-              <label>Laranja<input type="color" name="cor-laranja" value="#e8561f"></label>
-              <label>Escuro<input type="color" name="cor-escuro" value="#1e1e1d"></label>
-              <label>Fundo claro<input type="color" name="cor-fundo" value="#f2f2f0"></label>
-            </div>
-            <p class="site-note" data-site-note>Deixe um campo em branco para manter o texto que já está no site.</p>
+            <div class="site-campos" data-site-campos></div>
+            <h3 class="site-sub">Cores do site</h3>
+            <div class="site-colors" data-site-cores></div>
+            <p class="site-note" data-site-note>Campo em branco ou igual ao original mantém o que já está no site. Em foto, use um caminho do site (assets/img/arquivo.webp) ou um endereço https.</p>
             <div class="site-actions">
               <button class="btn btn-primary" type="submit">Salvar e publicar</button>
               <button class="text-action" type="button" data-site-reset>Voltar ao padrão</button>
@@ -162,10 +156,21 @@
     .admin-login-card .btn{margin-top:4px}
     .admin-login-error{color:#b13e12;min-height:1.2em;font-weight:600}
     .admin-login-error:empty{min-height:0}
-    .site-form{display:flex;flex-direction:column;gap:22px;max-width:920px}
-    .site-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-    .site-grid label,.site-colors label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.9rem}
-    .site-grid .field{font-weight:400;resize:vertical}
+    .site-form{display:flex;flex-direction:column;gap:22px;max-width:980px}
+    .site-toolbar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px}
+    .site-toolbar label,.site-colors label,.site-campo{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.9rem}
+    .site-campo .field,.site-toolbar .field{font-weight:400;resize:vertical}
+    .site-campos{display:flex;flex-direction:column;gap:10px}
+    .site-grupo{border:1px solid #e0dcd4;border-radius:12px;background:#fff}
+    .site-grupo>summary{padding:12px 16px;font-weight:650;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+    .site-grupo>summary span{color:#55534f;font-weight:500}
+    .site-grupo-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0 16px 16px}
+    .site-campo>span{color:#55534f;font-weight:500;font-size:.82rem}
+    .site-foto-linha{display:flex;align-items:center;gap:10px}
+    .site-foto-linha img{width:56px;height:56px;object-fit:contain;background:#f2f2f0;border-radius:8px;flex:none}
+    .site-foto-linha .field{flex:1;min-width:0}
+    .site-sub{margin:4px 0 0;font-size:1rem}
+    @media (max-width:860px){.site-toolbar,.site-grupo-campos{grid-template-columns:1fr}}
     .site-colors{display:flex;flex-wrap:wrap;gap:18px}
     .site-colors input[type=color]{width:64px;height:40px;padding:2px;border:1px solid #d9d5cd;border-radius:10px;background:#fff;cursor:pointer}
     .site-note{margin:0;color:#55534f;font-size:.9rem}
@@ -174,6 +179,7 @@
   </style>
   <script src="assets/db.js?v=7"></script>
   <script src="assets/site.js"></script>
-  <script src="assets/admin.js?v=5"></script>
+  <script src="assets/cms.js?v=2"></script>
+  <script src="assets/admin.js?v=6"></script>
 </body>
 </html>

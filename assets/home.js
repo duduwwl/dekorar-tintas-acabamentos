@@ -372,7 +372,21 @@
       [x, y, z] = [x, y, z].map(c => (c > 0.008856 ? Math.cbrt(c) : 7.787 * c + 16 / 116));
       return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
     };
-    const TONES_LAB = TONES.map(([n, h]) => [n, h, toLab(h)]);
+    // as cores de referência são as mesmas do tintométrico (leques Coral, Suvinil e Dkorar)
+    const tonesDoLeque = () => {
+      const L = window.LEQUE;
+      if (!L || typeof L !== 'object') return null;
+      const vistos = new Set(), lista = [];
+      Object.entries(L).forEach(([marca, familias]) => (familias || []).forEach(f => f.blades.forEach(lamina => lamina.forEach(([nome, codigo, hex]) => {
+        const h = `#${hex}`;
+        if (vistos.has(h)) return;
+        vistos.add(h);
+        lista.push([nome, h, marca, codigo]);
+      }))));
+      return lista.length ? lista : null;
+    };
+    const TONES_SRC = tonesDoLeque() || TONES.map(([n, h]) => [n, h, '', '']);
+    const TONES_LAB = TONES_SRC.map(([n, h, marca, codigo]) => [n, h, toLab(h), marca, codigo]);
     // hexadecimal da cor (taste-skill-ignore: não é numeração de seção)
     const hexOf = (r, g, b) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
     const fmt1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -403,7 +417,7 @@
       r = Math.round(r / 25); g = Math.round(g / 25); b = Math.round(b / 25);
       const hex = hexOf(r, g, b).toUpperCase();
       const lab = toLab(hex);
-      const near = TONES_LAB.map(([n, h, l]) => [n, h, Math.hypot(l[0] - lab[0], l[1] - lab[1], l[2] - lab[2])]).sort((a, b) => a[2] - b[2]).slice(0, 4);
+      const near = TONES_LAB.map(([n, h, l, marca, codigo]) => [n, h, Math.hypot(l[0] - lab[0], l[1] - lab[1], l[2] - lab[2]), marca, codigo]).sort((a, b) => a[2] - b[2]).slice(0, 4);
       return { x, y, r, g, b, hex, near };
     };
     // passar o mouse: só a etiqueta flutuante acompanha
@@ -425,7 +439,12 @@
       pickSw.style.backgroundColor = hex; pickName.textContent = near[0][0]; pickHex.textContent = hex;
       mark.style.backgroundColor = hex; placeMark(); mark.classList.add('is-on');
       markedSw.style.backgroundColor = hex; markedName.textContent = near[0][0]; markedHex.textContent = hex;
-      nearEl.innerHTML = near.map(([n, h, de]) => `<li><button type="button" data-tone="${h}" aria-label="Copiar ${n}, ${h.toUpperCase()}"><i style="background:${h}"></i><span>${n}</span><small>ΔE ${fmt1.format(de)}</small></button></li>`).join('');
+      nearEl.innerHTML = near.map(([n, h, de, marca, codigo]) => {
+        const ref = [marca, codigo].filter(Boolean).join(' · ');
+        const link = marca ? `tintometrico.html?marca=${encodeURIComponent(marca)}&cor=${encodeURIComponent(n)}` : '';
+        const miolo = `<i style="background:${h}"></i><span>${n}</span><small>${ref ? `${ref} · ` : ''}ΔE ${fmt1.format(de)}</small>`;
+        return `<li><button type="button" data-tone="${h}" aria-label="Copiar ${n}, ${h.toUpperCase()}">${miolo}</button>${link ? `<a class="near-go" href="${link}">Preparar no tintométrico</a>` : ''}</li>`;
+      }).join('');
       waBtn.href = `${WA}?text=${encodeURIComponent(`Olá! Usei o leitor de cor no site da Dekorar e encontrei a cor ${hex} (RGB ${r}, ${g}, ${b}). Quero tinta nesse tom (parecido com ${near[0][0]}).`)}`;
     };
     const drawLoupe = (cx, cy, rect) => {
@@ -482,7 +501,7 @@
       showToast(ok ? `Código ${b.dataset.tone.toUpperCase()} copiado` : 'Não deu para copiar');
     });
     copyHex.addEventListener('click', async () => confirmCopy(copyHex, await copyText(current)));
-    const sources = $$('[data-src]');
+    const sources = $$('[data-reader-sources] [data-src]');
     const choose = async (btn, xr, yr) => {
       sources.forEach(s => s.setAttribute('aria-pressed', String(s === btn)));
       await load(btn.dataset.src);
@@ -498,8 +517,12 @@
       catch { showToast('Não foi possível abrir essa imagem.'); }
       finally { URL.revokeObjectURL(url); }
     });
-    // o leitor tem página própria: carrega a primeira foto logo de cara
-    choose(sources[0], ...defaults[0]);
+    // o leitor tem página própria: carrega uma foto de exemplo logo de cara
+    if (sources.length) choose(sources[0], ...defaults[0]);
+    else {
+      const exemplo = reader.dataset.readerDefault || 'assets/img/fachada-tres-coracoes-md.webp';
+      load(exemplo).then(() => read(canvas.width * 0.42, canvas.height * 0.3, true)).catch(() => { /* sem foto de exemplo */ });
+    }
   }
 
   /* ---------- Fancy Components: Element Along SVG Path (rota da caminhonete) ---------- */
@@ -554,8 +577,8 @@
   /* ---------- Motion Primitives: Animated Number (clientes atendidos) ---------- */
   const fmtInt = new Intl.NumberFormat('pt-BR');
   $$('[data-count-to]').forEach(el => {
-    const to = Number(el.dataset.countTo) || 0, pre = el.dataset.countPrefix || '';
-    const set = v => { el.textContent = pre + fmtInt.format(Math.round(v)); };
+    const to = Number(el.dataset.countTo) || 0, pre = el.dataset.countPrefix || '', suf = el.dataset.countSuffix || '';
+    const set = v => { el.textContent = pre + fmtInt.format(Math.round(v)) + suf; };
     if (!canMove || !('IntersectionObserver' in window)) { set(to); return; }
     set(0);
     const io = new IntersectionObserver(([e]) => {

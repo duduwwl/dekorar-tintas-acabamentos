@@ -594,3 +594,11 @@ a.add { display: inline-flex; align-items: center; color: inherit; text-decorati
 .footer-staff { margin: 6px 0 0; font-size: .68rem; line-height: 1.4; }
 .footer-staff a { color: inherit; opacity: .55; text-decoration: none; }
 .footer-staff a:hover, .footer-staff a:focus-visible { opacity: .9; text-decoration: underline; }
+
+/* Telefone e WhatsApp no topo, à direita (todas as páginas) */
+.header-wa { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--concrete); border-radius: 999px; color: var(--ink); font-weight: 600; font-size: .95rem; text-decoration: none; white-space: nowrap; transition: background-color 160ms ease, border-color 160ms ease; }
+.header-wa svg { width: 18px; height: 18px; flex: none; fill: #25d366; }
+.header-wa:hover { background: rgba(37, 211, 102, .12); border-color: #25d366; }
+.header-wa:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+@media (max-width: 1180px) { .header-wa span { display: none; } .header-wa { padding: 0 10px; } }
+@media (max-width: 767px) { .header-wa { display: none; } }

@@ -9,7 +9,19 @@
   const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const PRODUCTS = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
   const byId = new Map(PRODUCTS.map(p => [p.id, p]));
-  const LEQUE = window.LEQUE || {};
+  const LEQUE_BASE = window.LEQUE || {};
+  // O leque Dkorar é a soma dos leques das outras marcas: mesmas cores, famílias juntas pelo nome.
+  const LEQUE = (() => {
+    const outras = Object.entries(LEQUE_BASE);
+    if (outras.length < 2) return LEQUE_BASE;
+    const juntas = new Map();
+    outras.forEach(([, fams]) => fams.forEach(f => {
+      const atual = juntas.get(f.name);
+      if (atual) atual.blades = atual.blades.concat(f.blades);
+      else juntas.set(f.name, { name: f.name, blades: f.blades.slice() });
+    }));
+    return { ...LEQUE_BASE, Dkorar: [...juntas.values()] };
+  })();
 
   // Cada família é identificada por marca + nome, porque Coral e Suvinil têm nomes de família iguais.
   const FAMILIES = Object.entries(LEQUE).flatMap(([brand, fams]) => fams.map((f, i) => ({
@@ -28,7 +40,7 @@
   const BRANDS = Object.keys(LEQUE);
   const st = { step: 0, brand: BRANDS[0] || '', family: null, color: null, base: null, qty: 1 };
   const TEXTS = [
-    ['Escolha a tonalidade desejada', 'Escolha o leque Coral ou Suvinil e selecione uma família de cores.'],
+    ['Escolha a tonalidade desejada', 'Escolha o leque Coral, Suvinil ou Dkorar e selecione uma família de cores.'],
     ['Escolha a cor', 'Toque em uma cor para ver as bases em que ela pode ser preparada.'],
     ['Escolha a base do produto', 'Veja as tintas e esmaltes em que a cor escolhida pode ser feita.'],
     ['Confira e adicione ao carrinho', 'Ajuste a quantidade. A equipe confere a fórmula antes de preparar a tinta.']
@@ -38,7 +50,7 @@
   const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const famLabel = f => `${f.brand} · ${f.name}`;
   // as cores da Suvinil têm código próprio; na Coral o nome identifica a cor
-  const codeText = c => (c.brand === 'Suvinil' && c.code ? ` · ${c.code}` : '');
+  const codeText = c => (c.code ? ` · ${c.code}` : '');
   const famOf = key => FAMILIES.find(f => f.key === key) || null;
 
   function go(i, push = true) {
