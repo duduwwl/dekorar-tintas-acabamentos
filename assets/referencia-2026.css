@@ -909,7 +909,7 @@
 /* sem gap e sem recuo proprio: o respiro fica dentro dos itens, para o fio tocar as pontas */
 .numeros-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 auto; padding: 0; list-style: none; max-width: 1280px; }
 /* o respiro da faixa sai da secao e vai para os itens, para o fio ir de ponta a ponta */
-.numeros { --numeros-pad: clamp(40px, 5vw, 72px); padding-block: 0; }
+.numeros { --numeros-pad: clamp(40px, 5vw, 72px); padding-block: 0; border-bottom: 2px solid var(--ink); }
 .numeros-item { display: flex; flex-direction: column; gap: 8px; padding: var(--numeros-pad) clamp(18px, 2.6vw, 44px); border-top: 0; }
 .numeros-item:first-child { padding-left: max(var(--m), env(safe-area-inset-left)); }
 .numeros-item:last-child { padding-right: max(var(--m), env(safe-area-inset-right)); }
