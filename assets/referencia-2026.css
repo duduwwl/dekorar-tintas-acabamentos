@@ -906,17 +906,25 @@
 }
 
 /* Números da operação: três informações lado a lado */
-.numeros-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.6vw, 44px); margin: 0; padding: 0; list-style: none; max-width: 1280px; margin-inline: auto; padding-inline: max(var(--m), env(safe-area-inset-left)); }
-.numeros-item { display: flex; flex-direction: column; gap: 8px; padding-top: 18px; border-top: 0; }
-/* fio preto separando as tres informacoes */
-.numeros-item + .numeros-item { padding-left: clamp(18px, 2.6vw, 44px); border-left: 2px solid var(--ink); }
+/* sem gap e sem recuo proprio: o respiro fica dentro dos itens, para o fio tocar as pontas */
+.numeros-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 auto; padding: 0; list-style: none; max-width: 1280px; }
+/* o respiro da faixa sai da secao e vai para os itens, para o fio ir de ponta a ponta */
+.numeros { --numeros-pad: clamp(40px, 5vw, 72px); padding-block: 0; }
+.numeros-item { display: flex; flex-direction: column; gap: 8px; padding: var(--numeros-pad) clamp(18px, 2.6vw, 44px); border-top: 0; }
+.numeros-item:first-child { padding-left: max(var(--m), env(safe-area-inset-left)); }
+.numeros-item:last-child { padding-right: max(var(--m), env(safe-area-inset-right)); }
+/* fio preto separando as tres informacoes, de ponta a ponta da faixa */
+.numeros-item + .numeros-item { border-left: 2px solid var(--ink); }
 .numeros-item .numeros-count { min-width: 0; font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: .92; text-align: left; }
 .numeros-item span { max-width: 22ch; color: var(--ink-2); font-size: clamp(.95rem, 1.2vw, 1.08rem); font-weight: 560; line-height: 1.35; }
 @media (max-width: 820px) {
-  .numeros-grid { grid-template-columns: 1fr; gap: 20px; }
+  .numeros-grid { grid-template-columns: 1fr; }
   .numeros-item span { max-width: none; }
-  /* empilhado, o fio passa a separar por cima */
-  .numeros-item + .numeros-item { padding-left: 0; padding-top: 20px; border-left: 0; border-top: 2px solid var(--ink); }
+  .numeros-item { padding: clamp(22px, 5vw, 32px) max(var(--m), env(safe-area-inset-left)); }
+  .numeros-item:first-child { padding-top: var(--numeros-pad); }
+  .numeros-item:last-child { padding-bottom: var(--numeros-pad); }
+  /* empilhado, o fio separa por cima e tambem vai de ponta a ponta */
+  .numeros-item + .numeros-item { border-left: 0; border-top: 2px solid var(--ink); }
 }
 
 /* Marca da casa: abas Tintas / Tintas emborrachadas */
