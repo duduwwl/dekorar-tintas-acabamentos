@@ -30,7 +30,10 @@
   })));
   const ALL = FAMILIES.flatMap(f => f.colors.map(c => ({ ...c, family: f.name, familyKey: f.key, brand: f.brand })));
   // produtos que podem ser tingidos: tintas e esmaltes (as tintas Coral/Suvinil primeiro)
-  const BASES = PRODUCTS.filter(p => ['Tintas', 'Esmaltes'].includes(p.category) && Number.isFinite(p.price))
+  // toda tinta ou esmalte serve de base: as que nao tem preco entram como "sob consulta",
+  // senao as cores de Coral e Suvinil ficavam sem nenhuma base para escolher
+  const temPreco = p => Number.isFinite(p.price);
+  const BASES = PRODUCTS.filter(p => ['Tintas', 'Esmaltes'].includes(p.category))
     .sort((a, b) => (a.brand === 'Dkorar' ? 1 : 0) - (b.brand === 'Dkorar' ? 1 : 0));
 
   const root = $('[data-tint]');
@@ -127,7 +130,7 @@
     $('[data-tint-bases]').innerHTML = list.length ? list.map(p => `<li><button class="base-card" type="button" data-base="${esc(p.id)}">
         <span class="base-media"><img src="${esc(p.image)}" alt="" loading="lazy" width="400" height="400"><i style="background:${st.color.hex}"></i></span>
         <span class="base-brand" translate="no">${esc(p.brand)}</span><strong>${esc(p.name)}</strong>
-        <span class="base-foot"><span class="base-price">${money.format(p.price)}</span><span class="base-go">Escolher</span></span></button></li>`).join('')
+        <span class="base-foot"><span class="base-price">${temPreco(p) ? money.format(p.price) : 'Sob consulta'}</span><span class="base-go">Escolher</span></span></button></li>`).join('')
       : '<li class="tint-empty">Esta cor não tem base disponível na loja online. Fale com a equipe pelo WhatsApp.</li>';
   }
 
@@ -140,11 +143,12 @@
         <p class="confirm-brand" translate="no">${esc(p.brand)}</p>
         <h2 class="h3">${esc(p.name)}</h2>
         <p class="confirm-color">Cor <strong>${esc(c.name)}</strong> · ${esc(c.brand)} · ${esc(c.family)}${codeText(c)} · ${c.hex.toUpperCase()}</p>
-        <p class="confirm-price">${money.format(p.price)}<small>preço demonstrativo, preparo da cor incluso</small></p>
+        <p class="confirm-price">${temPreco(p) ? money.format(p.price) : 'Sob consulta'}<small>${temPreco(p) ? 'preço demonstrativo, preparo da cor incluso' : 'a equipe confirma o preço pelo WhatsApp'}</small></p>
         <dl class="pd-specs"><div><dt>Embalagem</dt><dd>${esc(p.package || 'Consulte as opções')}</dd></div><div><dt>Indicação</dt><dd>${esc(p.indication || '')}</dd></div></dl>
-        <div class="pd-buy">
-          <div class="stepper" role="group" aria-label="Quantidade"><button type="button" data-tq="-1" aria-label="Diminuir">−</button><output data-tqty>${st.qty}</output><button type="button" data-tq="1" aria-label="Aumentar">+</button></div>
-          <button class="btn btn-orange" type="button" data-tint-add>Adicionar ao carrinho</button>
+        <div class="pd-buy">${temPreco(p)
+          ? `<div class="stepper" role="group" aria-label="Quantidade"><button type="button" data-tq="-1" aria-label="Diminuir">−</button><output data-tqty>${st.qty}</output><button type="button" data-tq="1" aria-label="Aumentar">+</button></div>
+          <button class="btn btn-orange" type="button" data-tint-add>Adicionar ao carrinho</button>`
+          : `<a class="btn btn-orange" href="https://wa.me/5535984336650?text=${encodeURIComponent(`Olá, quero ${p.name} na cor ${c.name} (${c.brand} · ${c.family}, ${c.hex.toUpperCase()}).`)}" target="_blank" rel="noopener">Pedir esta cor pelo WhatsApp</a>`}
         </div>
         <p class="form-note">A cor da tela é uma referência. A equipe confere a fórmula e pode mostrar a amostra na loja.</p>
       </div>`;

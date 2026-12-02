@@ -277,12 +277,8 @@
       const button = e.target.closest('[data-stone]'); if (!button) return;
       $$('[data-stone]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
       name.textContent = button.dataset.stone;
-      if (button.dataset.image) {
-        image.src = button.dataset.image; image.alt = `Aplicação da cor ${button.dataset.stone} da linha Pedras Naturais Dkorar`;
-        image.hidden = false; stonePreview.classList.remove('is-empty'); note.textContent = 'Foto de aplicação';
-      } else {
-        image.hidden = true; stonePreview.classList.add('is-empty'); note.textContent = 'Imagem em breve';
-      }
+      image.src = button.dataset.image; image.alt = `Aplicação da cor ${button.dataset.stone} da linha Pedras Naturais Dkorar`;
+      note.textContent = 'Foto de aplicação';
     });
   }
 
