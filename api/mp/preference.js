@@ -14,7 +14,9 @@
 const LIMITE_ITENS = 60;
 const LIMITE_QTD = 999;
 const TETO_TOTAL = 100000;      // mesmo teto do banco (orders_limites)
-const FRETE = { entrega: 0, retirada: 0 };  // ajuste quando houver tabela de frete
+// taxa de entrega por cidade: os mesmos valores de FEES em assets/shop.js (mude nos dois)
+const FRETE_CIDADE = { 'Lavras': 15, 'Três Corações': 15, 'Varginha': 39.9, 'Outra cidade': 59.9 };
+const MEIOS = { pix: 'Pix (Mercado Pago)', cartao: 'Cartão (Mercado Pago)', boleto: 'Boleto (Mercado Pago)' };
 const DESCONTO_PIX = 0;  // desconto Pix desligado (era 0.05)
 
 const texto = (v, n) => (v == null ? null : String(v).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n) || null);
@@ -103,9 +105,12 @@ module.exports = async (req, res) => {
     l.price = preco;
   }
 
+  const cliente = corpo.customer || {};
   const retirada = String(corpo.delivery || '').toLowerCase().includes('retirada');
-  const frete = retirada ? FRETE.retirada : FRETE.entrega;
-  const meio = String(corpo.payment_method || '').toLowerCase() === 'pix' ? 'pix' : 'cartao';
+  const frete = retirada ? 0 : FRETE_CIDADE[texto(cliente.city, 60)];
+  if (frete === undefined) return res.status(400).json({ erro: 'cidade-entrega' });
+  const pedido = String(corpo.payment_method || '').toLowerCase();
+  const meio = MEIOS[pedido] ? pedido : 'cartao';
   const desconto = meio === 'pix' ? (subtotal + frete) * DESCONTO_PIX : 0;
   const total = Number((subtotal + frete - desconto).toFixed(2));
   if (!(total > 0) || total > TETO_TOTAL) return res.status(409).json({ erro: 'total-invalido' });
@@ -113,8 +118,7 @@ module.exports = async (req, res) => {
   if (frete > 0) itensMP.push({ id: 'frete', title: 'Entrega Dekorar', quantity: 1, unit_price: Number(frete.toFixed(2)), currency_id: 'BRL' });
   if (desconto > 0) itensMP.push({ id: 'desconto-pix', title: 'Desconto Pix (5%)', quantity: 1, unit_price: -Number(desconto.toFixed(2)), currency_id: 'BRL' });
 
-  const cliente = corpo.customer || {};
-  const numero = `DK${Date.now().toString().slice(-6)}`;
+  const numero =`DK${Date.now().toString().slice(-6)}`;
   const idPedido = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : require('crypto').randomUUID();
 
   // 1) grava o pedido aguardando pagamento (fonte de verdade do valor)
@@ -128,7 +132,7 @@ module.exports = async (req, res) => {
         customer_phone: texto(cliente.phone, 20),
         customer_city: texto(cliente.city, 60),
         delivery: texto(corpo.delivery, 60),
-        payment: meio === 'pix' ? 'Pix (Mercado Pago)' : 'Cartão (Mercado Pago)',
+        payment: MEIOS[meio],
         total,
         status: 'Aguardando pagamento',
         payment_provider: 'mercadopago',
@@ -173,9 +177,12 @@ module.exports = async (req, res) => {
           name: texto(cliente.name, 80) || undefined,
           email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(cliente.email || '')) ? String(cliente.email).slice(0, 120) : undefined
         },
-        payment_methods: meio === 'pix'
-          ? { excluded_payment_types: [{ id: 'credit_card' }, { id: 'debit_card' }, { id: 'ticket' }], installments: 1 }
-          : { excluded_payment_types: [{ id: 'ticket' }] },
+        // cada forma abre o Mercado Pago só com ela (bank_transfer = Pix, ticket = boleto)
+        payment_methods: {
+          pix: { excluded_payment_types: [{ id: 'credit_card' }, { id: 'debit_card' }, { id: 'ticket' }], installments: 1 },
+          boleto: { excluded_payment_types: [{ id: 'credit_card' }, { id: 'debit_card' }, { id: 'bank_transfer' }], installments: 1 },
+          cartao: { excluded_payment_types: [{ id: 'ticket' }, { id: 'bank_transfer' }], installments: 6 }
+        }[meio],
         back_urls: {
           success: `${c.site}/produtos.html?pagamento=sucesso&pedido=${numero}`,
           pending: `${c.site}/produtos.html?pagamento=pendente&pedido=${numero}`,

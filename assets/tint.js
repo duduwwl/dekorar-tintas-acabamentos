@@ -143,7 +143,7 @@
         <p class="confirm-brand" translate="no">${esc(p.brand)}</p>
         <h2 class="h3">${esc(p.name)}</h2>
         <p class="confirm-color">Cor <strong>${esc(c.name)}</strong> · ${esc(c.brand)} · ${esc(c.family)}${codeText(c)} · ${c.hex.toUpperCase()}</p>
-        <p class="confirm-price">${temPreco(p) ? money.format(p.price) : 'Sob consulta'}<small>${temPreco(p) ? 'preço demonstrativo, preparo da cor incluso' : 'a equipe confirma o preço pelo WhatsApp'}</small></p>
+        <p class="confirm-price">${temPreco(p) ? money.format(p.price) : 'Sob consulta'}<small>${temPreco(p) ? 'preparo da cor incluso' : 'a equipe confirma o preço pelo WhatsApp'}</small></p>
         <dl class="pd-specs"><div><dt>Embalagem</dt><dd>${esc(p.package || 'Consulte as opções')}</dd></div><div><dt>Indicação</dt><dd>${esc(p.indication || '')}</dd></div></dl>
         <div class="pd-buy">${temPreco(p)
           ? `<div class="stepper" role="group" aria-label="Quantidade"><button type="button" data-tq="-1" aria-label="Diminuir">−</button><output data-tqty>${st.qty}</output><button type="button" data-tq="1" aria-label="Aumentar">+</button></div>

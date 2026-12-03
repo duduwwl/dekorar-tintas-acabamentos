@@ -103,7 +103,7 @@
         <a href="index.html#lojas">Três Corações</a>
       </div>
     </div>
-    <p class="footer-legal">© <span data-year>2026</span> Dekorar Tintas e Acabamentos. Preços demonstrativos, sujeitos a confirmação.</p>
+    <p class="footer-legal">© <span data-year>2026</span> Dekorar Tintas e Acabamentos. Preços sujeitos a confirmação da cor e do estoque.</p>
     <p class="footer-staff"><a href="gerencia.html">Área da equipe</a></p>
   </footer>
 
@@ -202,7 +202,7 @@
           <!-- 3. Pagamento -->
           <fieldset class="co-step" data-step-panel="2" hidden>
             <legend class="co-legend">Forma de pagamento</legend>
-            <p class="demo-note"><strong>Demonstração.</strong> Nenhum pagamento é processado e nenhum dado de cartão é enviado ou guardado.</p>
+            <p class="demo-note"><strong>Tinta preparada na loja.</strong> A equipe confere a cor e o estoque e envia a forma de pagamento escolhida pelo WhatsApp. O site não pede dados do cartão.</p>
             <div class="choice-grid pay-grid">
               <label class="choice"><input type="radio" name="pay" value="pix" checked><span><strong>Pix</strong><small>Aprovação na hora</small></span></label>
               <label class="choice"><input type="radio" name="pay" value="credit"><span><strong>Cartão de crédito</strong><small>Até 6x sem juros</small></span></label>
@@ -211,19 +211,15 @@
               <label class="choice"><input type="radio" name="pay" value="onsite"><span><strong>Pagar ao receber</strong><small>Na retirada ou na entrega</small></span></label>
             </div>
             <div class="pay-detail" data-pay="pix">
-              <div class="pix-demo" aria-hidden="true" data-pix-art></div>
-              <p>O QR Code aparece aqui depois da confirmação. Nesta demonstração ele é ilustrativo.</p>
+              <p>A equipe envia a chave Pix pelo WhatsApp depois de conferir a cor.</p>
             </div>
             <div class="pay-detail" data-pay="card" hidden>
+              <p>A equipe envia o link de pagamento do cartão pelo WhatsApp, ou você passa o cartão na maquininha ao retirar.</p>
               <div class="fields">
-                <label class="f f-wide"><span>Número do cartão</span><input name="cc" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" data-mask="card" data-card></label>
-                <label class="f f-wide"><span>Nome impresso</span><input name="ccname" autocomplete="off" data-card></label>
-                <label class="f"><span>Validade</span><input name="ccexp" inputmode="numeric" autocomplete="off" placeholder="MM/AA" data-mask="exp" data-card></label>
-                <label class="f"><span>CVV</span><input name="cvv" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4" data-card></label>
                 <label class="f f-wide" data-installments><span>Parcelas</span><select name="inst" data-inst></select></label>
               </div>
             </div>
-            <div class="pay-detail" data-pay="boleto" hidden><p>O boleto é gerado depois da confirmação do pedido pela equipe.</p></div>
+            <div class="pay-detail" data-pay="boleto" hidden><p>O boleto é enviado pelo WhatsApp depois da confirmação do pedido pela equipe.</p></div>
             <div class="pay-detail" data-pay="onsite" hidden><p>Pague com Pix, cartão ou dinheiro na hora de retirar ou receber.</p></div>
           </fieldset>
 
@@ -231,7 +227,7 @@
           <div class="co-step" data-step-panel="3" hidden>
             <p class="co-legend">Confira antes de confirmar</p>
             <dl class="review" data-review></dl>
-            <label class="consent"><input type="checkbox" name="ok" required> <span>Entendo que esta é uma loja de demonstração e que a equipe vai confirmar preço, estoque e pagamento pelo WhatsApp.</span></label>
+            <label class="consent"><input type="checkbox" name="ok" required> <span>Confirmo os dados do pedido. A equipe confere a cor e o estoque e combina o pagamento pelo WhatsApp.</span></label>
           </div>
 
           <p class="co-error" role="alert" data-co-error></p>
@@ -269,8 +265,8 @@
   <script src="assets/catalog-data.js?v=29" defer></script>
   <script src="assets/cms.js?v=2" defer></script>
   <script src="assets/db.js?v=8" defer></script>
-  <script src="assets/shop.js?v=13" defer></script>
+  <script src="assets/shop.js?v=14" defer></script>
   <script src="assets/leque-data.js?v=3" defer></script>
-  <script src="assets/tint.js?v=99" defer></script>
+  <script src="assets/tint.js?v=100" defer></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-﻿/* Dekorar — loja online: catálogo com filtros, carrinho e checkout de demonstração.
+﻿/* Dekorar — loja online: catálogo com filtros, carrinho e checkout (Mercado Pago ou WhatsApp).
    Nada de pagamento é processado: dados de cartão nunca são guardados nem enviados. */
 (() => {
   'use strict';
@@ -250,8 +250,8 @@
     $('[data-delivery]', form).hidden = !delivery;
     const city = val('city');
     $('[data-fee-note]', form).textContent = !city ? 'Escolha a cidade para ver a taxa de entrega.'
-      : city === 'Outra' ? `Taxa estimada de ${money.format(FEES.Outra)} (demonstrativa). A equipe confirma se a entrega chega na sua cidade.`
-      : `Taxa de entrega para ${city}: ${money.format(FEES[city])} (demonstrativa).`;
+      : city === 'Outra' ? `Taxa de entrega para outras cidades da região: ${money.format(FEES.Outra)}. A equipe confirma se a entrega chega na sua cidade.`
+      : `Taxa de entrega para ${city}: ${money.format(FEES[city])}.`;
     syncPayUI(); summary();
   }
   function summary() {
@@ -262,7 +262,7 @@
     $('[data-sum-disc]', co).textContent = `− ${money.format(discount())}`;
     $('[data-sum-total]', co).textContent = money.format(total());
     const n = Number(form.elements.inst.value || 1);
-    $('[data-sum-inst]', co).textContent = pay() === 'credit' && n > 1 ? `${n}x de ${money.format(total() / n)} no cartão (demonstrativo)` : 'Valores demonstrativos.';
+    $('[data-sum-inst]', co).textContent = pay() === 'credit' && n > 1 ? `${n}x de ${money.format(total() / n)} no cartão` : '';
   }
   form.addEventListener('change', e => { if (e.target.name !== 'inst') sync(); else summary(); });
 
@@ -290,7 +290,7 @@
       ['Cliente', `${esc(val('name'))}<br>${esc(val('phone'))} · ${esc(val('email'))}`, 0],
       ['Recebimento', esc(recvLabel()), 1],
       ['Pagamento', esc(payLabel()), 2],
-      ['Total', `${money.format(total())} (demonstrativo)`, null]
+      ['Total', money.format(total()), null]
     ].map(([k, v, s]) => `<div><dt>${k}</dt><dd>${v}</dd>${s === null ? '<span></span>' : `<button type="button" data-goto="${s}">Alterar</button>`}</div>`).join('');
   }
   function go(i) {
@@ -322,17 +322,6 @@
     go(0); co.showModal();
   });
 
-  // QR ilustrativo (padrão aleatório, não é um Pix real)
-  const pix = $('[data-pix-art]');
-  if (pix) {
-    const n = 21, cells = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
-      const on = finder ? (x % 14 === 0 || x % 14 === 6 || y % 14 === 0 || y % 14 === 6 || ((x % 14) > 1 && (x % 14) < 5 && (y % 14) > 1 && (y % 14) < 5)) : Math.random() > 0.55;
-      if (on) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
-    }
-    pix.innerHTML = `<svg viewBox="0 0 ${n} ${n}" width="100%" height="100%" shape-rendering="crispEdges" fill="#1e1e1d">${cells.join('')}</svg>`;
-  }
-
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const bad = check(3); if (bad) { err.textContent = bad[1]; return; }
@@ -353,10 +342,11 @@
 
     // Pagamento online: com as credenciais do Mercado Pago na Vercel, o pedido é criado
     // no servidor (preço vindo do banco) e o cliente vai para o checkout. Sem elas, segue o fluxo abaixo.
-    if (window.DekorarPagamento && ['pix', 'credit'].includes(pay())) {
+    const online = !!window.DekorarPagamento && ['pix', 'credit', 'debit', 'boleto'].includes(pay());
+    if (online) {
       const btn = $('[data-co-submit]', form);
       btn.disabled = true;
-      const mp = await window.DekorarPagamento.iniciar(order);
+      const mp = await window.DekorarPagamento.iniciar({ ...order, payMethod: pay() });
       btn.disabled = false;
       if (mp) { cart = {}; saveCart(); render(); location.href = mp.url; return; }
     }
@@ -364,9 +354,13 @@
     window.DekorarDB?.createOrder(order).catch(() => {});
     // o resumo enviado não leva dados de cartão nem CPF
     const msg = [`Olá! Fiz o pedido ${id} na loja online da Dekorar.`, '', ...list.map(({ p, qty }) => `- ${qty}x ${p.name}: ${money.format(p.price * qty)}`), '',
-      `Recebimento: ${recvLabel()}`, `Pagamento: ${payLabel()}`, `Total (demonstrativo): ${money.format(total())}`, '', `Cliente: ${val('name')} · ${val('phone')}`].join('\n');
+      `Recebimento: ${recvLabel()}`, `Pagamento: ${payLabel()}`, `Total: ${money.format(total())}`, '', `Cliente: ${val('name')} · ${val('phone')}`].join('\n');
     $('[data-done-title]', co).textContent = `Pedido ${id} recebido`;
-    $('[data-done-text]', co).textContent = `Obrigado, ${val('name').split(' ')[0]}! Esta é uma loja de demonstração: nenhum valor foi cobrado. Envie o resumo pelo WhatsApp para a equipe confirmar preço, estoque e ${mode() === 'pickup' ? 'a retirada' : 'a entrega'}.`;
+    const etapa = mode() === 'pickup' ? 'a retirada' : 'a entrega';
+    // chegar aqui com forma online quer dizer que o Mercado Pago não abriu (fora do ar, item sem preço no banco)
+    $('[data-done-text]', co).textContent = `Obrigado, ${val('name').split(' ')[0]}! ` + (online
+      ? `Não conseguimos abrir o pagamento online agora, e nenhum valor foi cobrado. Envie o resumo pelo WhatsApp: a equipe manda o link de pagamento e confirma ${etapa}.`
+      : `Recebemos seu pedido. Envie o resumo pelo WhatsApp para a equipe confirmar o estoque e ${etapa}.`);
     $('[data-done-wa]', co).href = `${WA}?text=${encodeURIComponent(msg)}`;
     form.hidden = true; $('[data-co-done]', co).hidden = false;
     cart = {}; saveCart(); render();

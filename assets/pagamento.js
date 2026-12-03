@@ -18,7 +18,7 @@
           customer: { name: order.customer?.name, phone: order.customer?.phone, email: order.customer?.email, city: order.customer?.city },
           delivery: order.delivery,
           address: order.address,
-          payment_method: /pix/i.test(order.payment || '') ? 'pix' : 'cartao'
+          payment_method: { pix: 'pix', boleto: 'boleto' }[order.payMethod] || 'cartao'
         })
       });
       if (!r.ok) return null;             // 503 (desligado), 409 (sem preço), 502 (erro): mantém o fluxo antigo
