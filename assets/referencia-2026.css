@@ -973,3 +973,17 @@
 /* Verdant e Taboca sao fotos quadradas, nao wordmarks: entram maiores e recortadas */
 .logo-img-verdant, .logo-img-taboca { height: 112px; width: 112px; border-radius: 14px; object-fit: cover; }
 @media (max-width: 600px) { .logo-img-verdant, .logo-img-taboca { height: 88px; width: 88px; } }
+
+/* Garantia de preço: faixa entre o carrossel de promoções e o cabeçalho */
+.price-match {
+  margin: 0;
+  padding: 11px var(--m, 20px);
+  background: #111;
+  color: var(--white);
+  font-size: clamp(.78rem, 1.4vw, .92rem);
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.price-match strong { color: var(--orange); font-weight: 800; }
