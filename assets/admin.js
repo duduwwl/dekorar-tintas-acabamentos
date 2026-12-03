@@ -257,12 +257,68 @@ function renderCamposSite(){
     </details>`).join('');
 }
 
+// onde cada cor aparece, em palavras simples, agrupado como a equipe enxerga o site
+const CORES_GRUPOS=[
+  ['Cor da marca',[['orange','Botões, faixas e destaques laranja'],['orange-text','Links e palavras laranja no meio do texto']]],
+  ['Textos',[['ink','Títulos e textos principais'],['ink-2','Textos menores e descrições']]],
+  ['Fundos',[['paper','Fundo das páginas'],['white','Fundo dos cartões de produto e caixas'],['concrete','Linhas e bordas']]],
+  ['Blocos escuros',[['graphite','Fundo das faixas e do rodapé escuros'],['on-dark','Texto sobre os blocos escuros'],['on-dark-2','Texto menor sobre os blocos escuros']]]
+];
+function corSalva(chave){
+  const cores=cfgSite.cores||{};
+  const antiga=Object.keys(CHAVES_ANTIGAS).find(k=>CHAVES_ANTIGAS[k]===chave);
+  return cores[chave]||(antiga&&cores[antiga])||CORES_PADRAO[chave][0];
+}
+function atualizaPreviaCores(){
+  const previa=siteCores?.querySelector('[data-cores-previa]'); if(!previa) return;
+  siteCores.querySelectorAll('[data-cor]').forEach(input=>{
+    previa.style.setProperty(`--p-${input.dataset.cor}`,input.value);
+    const linha=input.closest('.cor-linha');
+    const mudou=input.value.toLowerCase()!==CORES_PADRAO[input.dataset.cor][0].toLowerCase();
+    linha.querySelector('[data-cor-hex]').value=input.value.toUpperCase();
+    linha.querySelector('[data-cor-desfaz]').hidden=!mudou;
+  });
+}
 function renderCoresSite(){
   if(!siteCores) return;
-  const cores=cfgSite.cores||{};
-  siteCores.innerHTML=Object.entries(CORES_PADRAO).map(([chave,[padrao,rotulo]])=>`
-    <label>${escapeHtml(rotulo)}<input type="color" data-cor="${chave}" value="${escapeHtml(cores[chave]||cores[Object.keys(CHAVES_ANTIGAS).find(k=>CHAVES_ANTIGAS[k]===chave)]||padrao)}"></label>`).join('');
+  siteCores.innerHTML=`
+    <div class="cores-previa" data-cores-previa aria-hidden="true">
+      <div class="cp-nav"><b>DEKORAR</b><span>Produtos</span><span>Contato</span></div>
+      <div class="cp-corpo">
+        <strong>Título da página</strong>
+        <p>Texto principal do site, com um <u>link em laranja</u>.</p>
+        <small>Texto menor e descrições.</small>
+        <div class="cp-cartao"><span>Cartão de produto</span><em>Comprar</em></div>
+      </div>
+      <div class="cp-escuro"><strong>Bloco escuro</strong><small>Texto sobre o bloco escuro.</small></div>
+    </div>
+    <div class="cores-lista">${CORES_GRUPOS.map(([grupo,lista])=>`
+      <fieldset class="cores-grupo"><legend>${escapeHtml(grupo)}</legend>
+        ${lista.map(([chave,onde])=>`
+        <div class="cor-linha">
+          <input type="color" data-cor="${chave}" value="${escapeHtml(corSalva(chave))}" aria-label="${escapeHtml(onde)}">
+          <span class="cor-texto"><strong>${escapeHtml(CORES_PADRAO[chave][1])}</strong><small>${escapeHtml(onde)}</small></span>
+          <input class="field cor-hex" type="text" data-cor-hex maxlength="7" spellcheck="false" aria-label="Código da cor: ${escapeHtml(onde)}">
+          <button class="text-action" type="button" data-cor-desfaz hidden>Voltar ao original</button>
+        </div>`).join('')}
+      </fieldset>`).join('')}
+    </div>`;
+  atualizaPreviaCores();
 }
+siteCores?.addEventListener('input',event=>{
+  const hex=event.target.closest('[data-cor-hex]');
+  if(hex){
+    const v=hex.value.trim().replace(/^([0-9a-f]{6})$/i,'#$1');
+    if(/^#[0-9a-f]{6}$/i.test(v)){ hex.closest('.cor-linha').querySelector('[data-cor]').value=v.toLowerCase(); atualizaPreviaCores(); }
+    return;
+  }
+  if(event.target.closest('[data-cor]')) atualizaPreviaCores();
+});
+siteCores?.addEventListener('click',event=>{
+  const desfaz=event.target.closest('[data-cor-desfaz]'); if(!desfaz) return;
+  const input=desfaz.closest('.cor-linha').querySelector('[data-cor]');
+  input.value=CORES_PADRAO[input.dataset.cor][0]; atualizaPreviaCores();
+});
 
 async function carregaPaginaSite(pagina){
   paginaAtual=pagina;
