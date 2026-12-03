@@ -79,9 +79,10 @@ module.exports = async (req, res) => {
   try {
     const url = `${c.supa}/rest/v1/products?select=id,name,price,active&id=in.(${ids.map(encodeURIComponent).join(',')})`;
     const r = await fetch(url, { headers: supaHeaders(c) });
-    if (!r.ok) throw new Error(`products ${r.status}`);
+    if (!r.ok) throw new Error(`products ${r.status} ${(await r.text()).slice(0, 200)}`);
     produtos = new Map((await r.json()).map(p => [p.id, p]));
-  } catch {
+  } catch (e) {
+    console.error('mp/preference catalogo:', e.message);  // status e resposta do Supabase, nunca a chave
     return res.status(502).json({ erro: 'catalogo' });
   }
 
@@ -156,7 +157,8 @@ module.exports = async (req, res) => {
       method: 'POST', headers: supaHeaders(c, { Prefer: 'return=minimal' }), body: JSON.stringify(itens)
     });
     if (!ri.ok) throw new Error(`order_items ${ri.status}`);
-  } catch {
+  } catch (e) {
+    console.error('mp/preference pedido:', e.message);
     return res.status(502).json({ erro: 'pedido' });
   }
 
@@ -202,7 +204,8 @@ module.exports = async (req, res) => {
     }).catch(() => { /* a preferência existe; o webhook reconcilia pelo external_reference */ });
 
     return res.status(200).json({ url, pedido: numero, total });
-  } catch {
+  } catch (e) {
+    console.error('mp/preference mercadopago:', e.message);
     return res.status(502).json({ erro: 'mercadopago' });
   }
 };
