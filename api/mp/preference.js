@@ -19,6 +19,18 @@ const FRETE_CIDADE = { 'Lavras': 15, 'Três Corações': 15, 'Varginha': 39.9, '
 const MEIOS = { pix: 'Pix (Mercado Pago)', cartao: 'Cartão (Mercado Pago)', boleto: 'Boleto (Mercado Pago)' };
 const DESCONTO_PIX = 0;  // desconto Pix desligado (era 0.05)
 
+// CPF com dígitos verificadores válidos; devolve só os 11 dígitos, ou null
+function cpfValido(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  if (d.length !== 11 || /^(\d)\1+$/.test(d)) return null;
+  for (let t = 9; t < 11; t++) {
+    let s = 0;
+    for (let i = 0; i < t; i++) s += d[i] * (t + 1 - i);
+    if ((s * 10 % 11) % 10 !== Number(d[t])) return null;
+  }
+  return d;
+}
+
 const texto = (v, n) => (v == null ? null : String(v).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n) || null);
 
 function config() {
@@ -107,6 +119,9 @@ module.exports = async (req, res) => {
   }
 
   const cliente = corpo.customer || {};
+  const cpf = cpfValido(cliente.cpf);
+  if (!cpf) return res.status(400).json({ erro: 'cpf' });
+  const email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(cliente.email || '')) ? String(cliente.email).slice(0, 120) : null;
   const retirada = String(corpo.delivery || '').toLowerCase().includes('retirada');
   const frete = retirada ? 0 : FRETE_CIDADE[texto(cliente.city, 60)];
   if (frete === undefined) return res.status(400).json({ erro: 'cidade-entrega' });
@@ -131,6 +146,8 @@ module.exports = async (req, res) => {
         order_number: numero,
         customer_name: texto(cliente.name, 80) || 'Cliente da loja online',
         customer_phone: texto(cliente.phone, 20),
+        customer_email: email,
+        customer_cpf: cpf,
         customer_city: texto(cliente.city, 60),
         delivery: texto(corpo.delivery, 60),
         payment: MEIOS[meio],
@@ -177,7 +194,8 @@ module.exports = async (req, res) => {
         statement_descriptor: 'DEKORAR',
         payer: {
           name: texto(cliente.name, 80) || undefined,
-          email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(cliente.email || '')) ? String(cliente.email).slice(0, 120) : undefined
+          email: email || undefined,
+          identification: { type: 'CPF', number: cpf }
         },
         // cada forma abre o Mercado Pago só com ela (bank_transfer = Pix, ticket = boleto)
         payment_methods: {

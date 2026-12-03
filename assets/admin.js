@@ -101,7 +101,7 @@ function openOrder(id) {
   orderForm.elements.tracking.value=order.shipping.tracking||'';
   orderForm.elements.estimate.value=order.shipping.estimate||'';
   orderForm.elements.notes.value=order.shipping.notes||'';
-  document.querySelector('[data-order-summary]').innerHTML=`<div><span>Pedido</span><strong>${escapeHtml(order.id)}</strong></div><div><span>Cliente</span><strong>${escapeHtml(order.customer.name)}</strong></div><div><span>Itens</span><strong>${order.items.reduce((sum,item)=>sum+item.qty,0)}</strong></div><div><span>Total</span><strong>${moneyAdmin.format(order.total)}</strong></div><ul>${order.items.map(item=>`<li>${item.qty}× ${escapeHtml(item.name)}</li>`).join('')}</ul>`;
+  document.querySelector('[data-order-summary]').innerHTML=`<div><span>Pedido</span><strong>${escapeHtml(order.id)}</strong></div><div><span>Cliente</span><strong>${escapeHtml(order.customer.name)}</strong></div><div><span>CPF</span><strong>${escapeHtml((order.customer.cpf||'').replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4')||'Não informado')}</strong></div><div><span>Contato</span><strong>${escapeHtml([order.customer.phone,order.customer.email].filter(Boolean).join(' · ')||'Não informado')}</strong></div><div><span>Endereço</span><strong>${escapeHtml(order.shipping.notes||order.delivery||'')}</strong></div><div><span>Itens</span><strong>${order.items.reduce((sum,item)=>sum+item.qty,0)}</strong></div><div><span>Total</span><strong>${moneyAdmin.format(order.total)}</strong></div><ul>${order.items.map(item=>`<li>${item.qty}× ${escapeHtml(item.name)}</li>`).join('')}</ul>`;
   orderDialog.showModal();
 }
 

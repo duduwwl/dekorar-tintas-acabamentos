@@ -219,7 +219,19 @@
   // máscaras
   const masks = {
     phone: v => { const d = v.replace(/\D/g, '').slice(0, 11); return d.length > 10 ? d.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3') : d.replace(/(\d{2})(\d{0,4})(\d{0,4})/, (m, a, b, c) => (b ? `(${a}) ${b}${c ? '-' + c : ''}` : a)); },
-    cep: v => v.replace(/\D/g, '').slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2')
+    cep: v => v.replace(/\D/g, '').slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2'),
+    cpf: v => v.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2')
+  };
+  // CPF com dígitos verificadores válidos (o servidor confere de novo)
+  const cpfOk = v => {
+    const d = v.replace(/\D/g, '');
+    if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+    for (let t = 9; t < 11; t++) {
+      let s = 0;
+      for (let i = 0; i < t; i++) s += d[i] * (t + 1 - i);
+      if ((s * 10 % 11) % 10 !== Number(d[t])) return false;
+    }
+    return true;
   };
   $$('[data-mask]', form).forEach(i => i.addEventListener('input', () => { i.value = masks[i.dataset.mask](i.value); }));
 
@@ -273,7 +285,8 @@
       mark('name', val('name').split(/\s+/).length >= 2);
       mark('phone', val('phone').replace(/\D/g, '').length >= 10);
       mark('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email')));
-      if (bad.length) return [bad, 'Confira os campos destacados: nome e sobrenome, celular com DDD e e-mail.'];
+      mark('cpf', cpfOk(val('cpf')));
+      if (bad.length) return [bad, 'Confira os campos destacados: nome e sobrenome, celular com DDD, e-mail e CPF.'];
     }
     if (i === 1 && mode() === 'delivery') {
       mark('cep', val('cep').replace(/\D/g, '').length === 8);
@@ -287,7 +300,7 @@
   const recvLabel = () => (mode() === 'pickup' ? `Retirada na loja de ${form.elements.store.value}` : `Entrega em ${val('street')}, ${val('number')}${val('complement') ? ' ' + val('complement') : ''}, ${val('district')}, ${val('city') === 'Outra' ? 'outra cidade' : val('city')} · CEP ${val('cep')}`);
   function review() {
     $('[data-review]', form).innerHTML = [
-      ['Cliente', `${esc(val('name'))}<br>${esc(val('phone'))} · ${esc(val('email'))}`, 0],
+      ['Cliente', `${esc(val('name'))} · CPF ${esc(val('cpf'))}<br>${esc(val('phone'))} · ${esc(val('email'))}`, 0],
       ['Recebimento', esc(recvLabel()), 1],
       ['Pagamento', esc(payLabel()), 2],
       ['Total', money.format(total()), null]
@@ -327,9 +340,10 @@
     const bad = check(3); if (bad) { err.textContent = bad[1]; return; }
     const id = `DK${Date.now().toString().slice(-6)}`;
     const list = items();
+    if (!list.length) return;  // segundo clique depois do carrinho esvaziado: não cria pedido vazio
     const order = {
       id, createdAt: new Date().toISOString(),
-      customer: { name: val('name'), phone: val('phone'), email: val('email'), city: mode() === 'delivery' ? (val('city') === 'Outra' ? 'Outra cidade' : val('city')) : form.elements.store.value },
+      customer: { name: val('name'), phone: val('phone'), email: val('email'), cpf: val('cpf').replace(/\D/g, ''), city: mode() === 'delivery' ? (val('city') === 'Outra' ? 'Outra cidade' : val('city')) : form.elements.store.value },
       items: list.map(({ p, qty }) => ({ id: p.id, name: p.name, qty, price: p.price })),
       delivery: mode() === 'pickup' ? `Retirada na loja (${form.elements.store.value})` : 'Entrega Dekorar',
       address: mode() === 'delivery' ? recvLabel() : '',
@@ -347,8 +361,9 @@
       const btn = $('[data-co-submit]', form);
       btn.disabled = true;
       const mp = await window.DekorarPagamento.iniciar({ ...order, payMethod: pay() });
-      btn.disabled = false;
+      // indo para o Mercado Pago, o botão fica travado: outro clique criaria um pedido duplicado
       if (mp) { cart = {}; saveCart(); render(); location.href = mp.url; return; }
+      btn.disabled = false;
     }
     // grava o pedido no banco (não bloqueia o fluxo se o banco falhar)
     window.DekorarDB?.createOrder(order).catch(() => {});

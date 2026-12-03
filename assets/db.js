@@ -31,6 +31,8 @@
       order_number: cut(order.id, 20),
       customer_name: cut(order.customer.name, 80),
       customer_phone: cut(order.customer.phone, 20),
+      customer_email: cut(order.customer.email, 120),
+      customer_cpf: /^\d{11}$/.test(order.customer.cpf || '') ? order.customer.cpf : null,
       customer_city: cut(order.customer.city, 60),
       delivery: cut(order.delivery, 60),
       payment: cut(order.payment, 60),
@@ -96,7 +98,7 @@
   }
 
   async function adminGetOrders() {
-    const cols = 'id,order_number,created_at,customer_name,customer_phone,customer_city,delivery,payment,total,status,shipping_carrier,shipping_tracking,shipping_estimate,shipping_notes,order_items(product_name,qty,unit_price)';
+    const cols = 'id,order_number,created_at,customer_name,customer_phone,customer_email,customer_cpf,customer_city,delivery,payment,total,status,shipping_carrier,shipping_tracking,shipping_estimate,shipping_notes,order_items(product_name,qty,unit_price)';
     const r = await fetch(`${rest}/orders?select=${cols}&order=created_at.desc`, { headers: authHeaders() });
     if (!r.ok) throw new Error(`orders ${r.status}`);
     const rows = await r.json();
@@ -104,7 +106,7 @@
       _id: o.id,
       id: o.order_number || o.id,
       createdAt: o.created_at,
-      customer: { name: o.customer_name, phone: o.customer_phone, city: o.customer_city },
+      customer: { name: o.customer_name, phone: o.customer_phone, email: o.customer_email, cpf: o.customer_cpf, city: o.customer_city },
       items: (o.order_items || []).map(it => ({ name: it.product_name, qty: it.qty, price: Number(it.unit_price) })),
       delivery: o.delivery, payment: o.payment, total: Number(o.total), status: o.status,
       shipping: { carrier: o.shipping_carrier || '', tracking: o.shipping_tracking || '', estimate: o.shipping_estimate || '', notes: o.shipping_notes || '' }

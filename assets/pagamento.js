@@ -15,7 +15,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items,
-          customer: { name: order.customer?.name, phone: order.customer?.phone, email: order.customer?.email, city: order.customer?.city },
+          customer: { name: order.customer?.name, phone: order.customer?.phone, email: order.customer?.email, cpf: order.customer?.cpf, city: order.customer?.city },
           delivery: order.delivery,
           address: order.address,
           payment_method: { pix: 'pix', boleto: 'boleto' }[order.payMethod] || 'cartao'
