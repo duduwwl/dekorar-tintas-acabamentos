@@ -213,7 +213,7 @@
   const mode = () => form.elements.mode.value;
   const pay = () => form.elements.pay.value;
   const fee = () => (mode() === 'delivery' ? (FEES[val('city')] ?? 0) : 0);
-  const discount = () => (pay() === 'pix' ? (subtotal() + fee()) * 0.05 : 0);
+  const discount = () => 0;  // sem desconto Pix (o servidor também cobra o preço cheio)
   const total = () => subtotal() + fee() - discount();
 
   // máscaras
@@ -283,7 +283,7 @@
     if (i === 3 && !form.elements.ok.checked) return [[form.elements.ok], 'Marque a confirmação para continuar.'];
     return null;
   }
-  const payLabel = () => ({ pix: 'Pix (5% de desconto)', credit: `Cartão de crédito em ${form.elements.inst.value || 1}x`, debit: 'Cartão de débito', boleto: 'Boleto', onsite: 'Pagar ao receber' }[pay()]);
+  const payLabel = () => ({ pix: 'Pix', credit: `Cartão de crédito em ${form.elements.inst.value || 1}x`, debit: 'Cartão de débito', boleto: 'Boleto', onsite: 'Pagar ao receber' }[pay()]);
   const recvLabel = () => (mode() === 'pickup' ? `Retirada na loja de ${form.elements.store.value}` : `Entrega em ${val('street')}, ${val('number')}${val('complement') ? ' ' + val('complement') : ''}, ${val('district')}, ${val('city') === 'Outra' ? 'outra cidade' : val('city')} · CEP ${val('cep')}`);
   function review() {
     $('[data-review]', form).innerHTML = [

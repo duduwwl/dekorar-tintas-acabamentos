@@ -15,7 +15,7 @@ const LIMITE_ITENS = 60;
 const LIMITE_QTD = 999;
 const TETO_TOTAL = 100000;      // mesmo teto do banco (orders_limites)
 const FRETE = { entrega: 0, retirada: 0 };  // ajuste quando houver tabela de frete
-const DESCONTO_PIX = 0.05;
+const DESCONTO_PIX = 0;  // desconto Pix desligado (era 0.05)
 
 const texto = (v, n) => (v == null ? null : String(v).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n) || null);
 
