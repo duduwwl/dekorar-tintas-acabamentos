@@ -896,7 +896,9 @@
 }
 .ad-packs { display: flex; align-items: flex-end; gap: clamp(4px, .7vw, 12px); height: 100%; padding-bottom: 6px; }
 .ad-packs .ad-pack { height: clamp(58px, 7vw, 84px); width: auto; max-width: none; align-self: flex-end; object-fit: contain; object-position: bottom; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .4)); }
-.ad-pedras .ad-packs .ad-pack { height: clamp(50px, 6vw, 72px); }
+/* lata centrada na faixa das pedras: topo e base rentes às amostras (54px + 8px do desnível) */
+.ad-pedras .ad-packs { align-items: center; padding-bottom: 0; }
+.ad-pedras .ad-packs .ad-pack { height: 62px; align-self: center; transform: translateY(-4px); }
 .ad-massa { background: linear-gradient(100deg, #7a2b10 0%, #c2451a 58%, #e8561f 100%); }
 .ad-massa .ad-sub s { opacity: .72; }
 .ad-massa .ad-sub strong { font-weight: 800; }
