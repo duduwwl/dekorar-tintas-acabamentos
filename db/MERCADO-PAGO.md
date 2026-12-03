@@ -9,6 +9,8 @@ Sem elas, `/api/mp/preference` responde 503 e o checkout continua como hoje
 No SQL Editor do Supabase, rodar `db/pagamentos.sql` (depois de `schema.sql`,
 `permissoes.sql`, `seguranca.sql` e `site_settings.sql`). Cria `public.payments`,
 as colunas de pagamento em `orders` e fecha os buracos listados em `REVISAO-SEGURANCA.md`.
+Depois, `db/servidor.sql`: este projeto não dá permissão automática ao `service_role`, e sem
+ela o pagamento responde `502 catalogo` (permission denied for table products).
 
 ## 2. Preços de verdade no banco
 
