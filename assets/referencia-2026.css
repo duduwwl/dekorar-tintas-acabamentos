@@ -402,8 +402,10 @@
 .ad-pack { height: 78px; width: auto; object-fit: contain; align-self: flex-end; filter: drop-shadow(0 10px 18px rgba(0,0,0,.4)); }
 .ad-pack-line { width: min(310px, 28vw); height: 88px; object-position: right center; }
 /* Coral: caixa do tamanho das latas e logo encostada nelas (a caixa fixa abria um vão entre as duas) */
-.ad-coral .ad-media { gap: clamp(10px, 1.2vw, 16px); }
-.ad-coral .ad-pack-line { width: auto; max-width: 28vw; object-position: left center; }
+.ad-coral .ad-media, .ad-dkorar .ad-media, .ad-weg .ad-media { gap: clamp(10px, 1.2vw, 16px); }
+.ad-coral .ad-pack-line, .ad-dkorar .ad-pack-line, .ad-weg .ad-pack-line { width: auto; max-width: 28vw; object-position: left center; }
+/* as duas logos têm margem vazia dentro do arquivo (~15px na lateral): compensa para encostar nos produtos */
+.ad-dkorar .ad-logo, .ad-weg .ad-logo { margin-right: -12px; }
 .ad-suvinil { background: linear-gradient(100deg, #e8561f 0%, #f07a2e 60%, #ffb060 100%); }
 .ad-coral { background: linear-gradient(100deg, #c8102e 0%, #e23744 62%, #ff6b5a 100%); }
 .ad-dkorar { background: linear-gradient(100deg, #15223f 0%, #23395e 62%, #3a5b8c 100%); }
