@@ -333,7 +333,7 @@
     pix.innerHTML = `<svg viewBox="0 0 ${n} ${n}" width="100%" height="100%" shape-rendering="crispEdges" fill="#1e1e1d">${cells.join('')}</svg>`;
   }
 
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const bad = check(3); if (bad) { err.textContent = bad[1]; return; }
     const id = `DK${Date.now().toString().slice(-6)}`;
@@ -350,6 +350,16 @@
     };
     // dados do cliente não ficam no navegador: o pedido vai só para o banco
     try { localStorage.removeItem('dekorar-orders'); } catch { /* sem armazenamento */ }
+
+    // Pagamento online: com as credenciais do Mercado Pago na Vercel, o pedido é criado
+    // no servidor (preço vindo do banco) e o cliente vai para o checkout. Sem elas, segue o fluxo abaixo.
+    if (window.DekorarPagamento && ['pix', 'credit'].includes(pay())) {
+      const btn = $('[data-co-submit]', form);
+      btn.disabled = true;
+      const mp = await window.DekorarPagamento.iniciar(order);
+      btn.disabled = false;
+      if (mp) { cart = {}; saveCart(); render(); location.href = mp.url; return; }
+    }
     // grava o pedido no banco (não bloqueia o fluxo se o banco falhar)
     window.DekorarDB?.createOrder(order).catch(() => {});
     // o resumo enviado não leva dados de cartão nem CPF

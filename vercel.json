@@ -19,6 +19,13 @@
       ]
     },
     {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
       "source": "/gerencia.html",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },

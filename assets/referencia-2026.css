@@ -401,6 +401,9 @@
 .ad-dkorar .ad-logo { height: 34px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
 .ad-pack { height: 78px; width: auto; object-fit: contain; align-self: flex-end; filter: drop-shadow(0 10px 18px rgba(0,0,0,.4)); }
 .ad-pack-line { width: min(310px, 28vw); height: 88px; object-position: right center; }
+/* Coral: caixa do tamanho das latas e logo encostada nelas (a caixa fixa abria um vão entre as duas) */
+.ad-coral .ad-media { gap: clamp(10px, 1.2vw, 16px); }
+.ad-coral .ad-pack-line { width: auto; max-width: 28vw; object-position: left center; }
 .ad-suvinil { background: linear-gradient(100deg, #e8561f 0%, #f07a2e 60%, #ffb060 100%); }
 .ad-coral { background: linear-gradient(100deg, #c8102e 0%, #e23744 62%, #ff6b5a 100%); }
 .ad-dkorar { background: linear-gradient(100deg, #15223f 0%, #23395e 62%, #3a5b8c 100%); }
@@ -819,7 +822,7 @@
 /* Seção Dkorar (marca própria) no celular */
 @media (max-width: 900px) {
   .dkorar { grid-template-columns: 1fr; }
-  .dkorar-plate { aspect-ratio: 4 / 5; } /* retrato: a foto da lata e vertical e some numa faixa larga */
+  .dkorar-plate { top: auto; aspect-ratio: 4 / 5; } /* top: o top do sticky do computador empurrava a foto 64px por cima do título; retrato: a foto da lata e vertical e some numa faixa larga */
   .dkorar-plate .dkorar-product { padding: clamp(24px, 8vw, 64px); }
 }
 
