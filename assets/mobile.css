@@ -12,7 +12,18 @@
   .ad-kicker { font-size: 1rem; line-height: 1.18; }
   .ad-sub { font-size: .8rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .ad-cta { display: none; }
-  .ad-media img { max-width: 78px; height: auto; max-height: 32px; object-fit: contain; }
+  /* A logo da marca tem caixa fixa e o texto cede o espaço: antes o texto tomava a linha
+     inteira, a .ad-media sobrava com 0 px e a logo (Coral) ficava cortada ou sumia. */
+  .ad-copy { flex: 1 1 auto; min-width: 0; }
+  .ad-media { flex: 0 0 auto; }
+  .ad-media img { flex: none; width: 64px; height: 28px; max-width: none; max-height: none; object-fit: contain; object-position: right center; }
+  .ad-kicker { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* Dkorar: a seção inteira no laranja. No celular a foto da lata empilha em cima do texto,
+     e o fundo branco dela virava uma faixa branca no meio da seção. A lata é recortada
+     (fundo transparente), então sobre o laranja ela continua à vista. */
+  .dkorar-plate { background: var(--orange); }
+  .dkorar-plate .dkorar-product { background: transparent; }
 
   /* Menu aberto: a faixa de anúncios sai para o cabeçalho (e o botão Fechar) ficar à vista */
   body.menu-open .ad-rail { display: none; }

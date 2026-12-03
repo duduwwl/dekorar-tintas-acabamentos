@@ -463,6 +463,9 @@ figure figcaption { font-size: var(--fs-small); color: var(--ink-2); }
   .brand { margin-right: auto; }
   .menu-toggle { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0 0 8px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
   body.menu-open { overflow: hidden; }
+  /* Com o menu aberto, as faixas do topo saem: o painel começa em --hh e, com a faixa
+     preta empurrando o cabeçalho para baixo, cortava a logo ao meio. */
+  body.menu-open .price-match, body.menu-open .ad-rail { display: none; }
   .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .reader { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
