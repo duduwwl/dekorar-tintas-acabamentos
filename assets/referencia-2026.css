@@ -819,7 +819,7 @@
 /* Seção Dkorar (marca própria) no celular */
 @media (max-width: 900px) {
   .dkorar { grid-template-columns: 1fr; }
-  .dkorar-plate { aspect-ratio: 16 / 10; }
+  .dkorar-plate { aspect-ratio: 4 / 5; } /* retrato: a foto da lata e vertical e some numa faixa larga */
   .dkorar-plate .dkorar-product { padding: clamp(24px, 8vw, 64px); }
 }
 
