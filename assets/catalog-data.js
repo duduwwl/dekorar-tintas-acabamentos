@@ -44,3 +44,5 @@ window.PRODUCTS = [
   {id:'revestliso-ceramfix',brand:'Ceramfix',name:'Massa Revestliso Ceramfix',category:'Revestimentos',price:null,image:'assets/img/pack-revestliso.webp?v=4',description:'Argamassa mineral para acabamento liso.',package:'Consulte as opções',indication:'Paredes e tetos'},
   {id:'acotone-corante',brand:'Acotone',name:'Corante Acotone Concentrado',category:'Sistema tintométrico',price:null,image:'assets/img/pack-acotone.webp?v=3',description:'Corante concentrado para o sistema tintométrico.',package:'Consulte as opções',indication:'Preparo de cores'}
 ];
+// Produto de teste do pagamento: só aparece em produtos.html?teste=1. Tirar depois do teste.
+if (/[?&]teste=1(&|$)/.test(location.search)) window.PRODUCTS.unshift({id:'teste-pagamento',brand:'Dkorar',name:'Produto teste de pagamento',category:'Preparação',price:1,image:'assets/img/dkorar-balde-textura.webp?v=1',description:'Item de teste do Mercado Pago. Não enviar.',package:'Teste',indication:'Teste do checkout'});
