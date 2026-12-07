@@ -608,3 +608,8 @@ a.add { display: inline-flex; align-items: center; color: inherit; text-decorati
 .header-wa:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 @media (max-width: 1180px) { .header-wa span { display: none; } .header-wa { padding: 0 10px; } }
 @media (max-width: 767px) { .header-wa { display: none; } }
+
+/* ícone de Privacidade e LGPD no rodapé */
+.footer-lgpd { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; color: inherit; text-decoration: none; opacity: .78; }
+.footer-lgpd:hover, .footer-lgpd:focus-visible { opacity: 1; text-decoration: underline; }
+.footer-lgpd .lgpd-icon { flex: none; width: 15px; height: 15px; fill: currentColor; }

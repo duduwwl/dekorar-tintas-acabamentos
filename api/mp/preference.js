@@ -48,8 +48,19 @@ const supaHeaders = (c, extra) => ({
   apikey: c.key,
   Authorization: `Bearer ${c.key}`,
   'Content-Type': 'application/json',
+  ...(c.ip ? { 'X-Forwarded-For': c.ip } : null),
   ...extra
 });
+
+// IP de quem está comprando, só o primeiro da cadeia e só se for um IP de verdade.
+// Vai no X-Forwarded-For das chamadas ao Supabase para o limite por IP do banco
+// (public.limita_envios) contar por visitante, e não por servidor da Vercel.
+function ipDoCliente(req) {
+  const h = req.headers || {};
+  const bruto = String(h['x-real-ip'] || h['x-forwarded-for'] || '').split(',')[0].trim();
+  if (/^[0-9.]{7,15}$/.test(bruto) || /^[0-9a-fA-F:]{3,45}$/.test(bruto)) return bruto;
+  return null;
+}
 
 async function lerCorpo(req) {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -70,6 +81,7 @@ module.exports = async (req, res) => {
 
   const c = config();
   if (!c) return res.status(503).json({ erro: 'pagamento-desligado' });
+  c.ip = ipDoCliente(req);
 
   let corpo;
   try { corpo = await lerCorpo(req); } catch { return res.status(400).json({ erro: 'corpo' }); }
