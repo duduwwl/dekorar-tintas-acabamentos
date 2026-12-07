@@ -115,3 +115,25 @@
   .blade-strips .tone-btn small { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .blade-strips .blade-col { animation: none; } }
+
+/* ---------- Página legal (privacidade / LGPD) ---------- */
+.legal { max-width: 78ch; margin: 0 auto; padding: clamp(8px, 2vw, 24px) 0 clamp(32px, 4vw, 56px); }
+.legal-head { padding-bottom: clamp(20px, 3vw, 32px); border-bottom: 1px solid var(--line); }
+.legal-kicker { margin: 0 0 10px; color: var(--orange); font-size: .85rem; font-weight: 620; letter-spacing: .01em; text-transform: uppercase; }
+.legal-lead { margin: 16px 0 0; font-size: clamp(1rem, 1.6vw, 1.12rem); line-height: 1.62; }
+.legal-meta { margin: 14px 0 0; font-size: .82rem; opacity: .62; }
+.legal-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: clamp(22px, 3vw, 34px) 0 clamp(26px, 4vw, 44px); }
+.legal-toc a { padding: 7px 14px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--soft); color: inherit; font-size: .82rem; text-decoration: none; }
+.legal-toc a:hover, .legal-toc a:focus-visible { border-color: var(--orange); color: var(--orange-text); }
+.legal section { margin: 0 0 clamp(28px, 4vw, 44px); scroll-margin-top: 104px; }
+.legal h2 { margin: 0 0 12px; font-size: clamp(1.18rem, 2vw, 1.46rem); line-height: 1.22; }
+.legal h3 { margin: 22px 0 8px; font-size: 1rem; }
+.legal p { margin: 0 0 12px; line-height: 1.68; }
+.legal ul { margin: 0 0 14px; padding-left: 1.15em; }
+.legal li { margin: 0 0 7px; line-height: 1.62; }
+.legal code { padding: 1px 6px; border-radius: 6px; background: var(--soft); font-size: .88em; }
+.legal-table-wrap { overflow-x: auto; margin: 0 0 14px; -webkit-overflow-scrolling: touch; }
+.legal-table { width: 100%; min-width: 30ch; border-collapse: collapse; font-size: .92rem; }
+.legal-table caption { margin-bottom: 10px; font-size: .82rem; text-align: left; opacity: .62; }
+.legal-table th, .legal-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.legal-table thead th { background: var(--soft); font-weight: 620; }
